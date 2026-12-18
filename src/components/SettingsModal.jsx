@@ -1,13 +1,11 @@
 import { useState, useRef, useEffect } from 'react'
 import {
   X, Palette, ChevronLeft, ChevronRight, Search, Newspaper, FolderOpen, Database,
-  Plus, Trash2, Download, Upload, Check, AlertCircle, MessageSquare,
-  LayoutGrid, Waves, Atom, ListPlus, Gauge, Layers, LayoutDashboard, Cpu, BookOpen, ScanEye, Rocket, Swords, ScrollText, Leaf, MoonStar,
-  Sparkle, Aperture, SquareStack, Landmark, Droplets, Pyramid, Gem
+  Plus, Download, Upload, Check, AlertCircle, MessageSquare,
+  ListPlus, Layers, LayoutDashboard, Rocket, Eye, RotateCcw,
 } from 'lucide-react'
 import useStore, { searchProviders } from '../store/useStore'
-import { themes, themeList, themeLayouts } from '../themes/themes'
-import { motionModes } from '../utils/motion'
+import { themes } from '../themes/themes'
 import { normalizeHttpUrl } from '../utils/url'
 import { selectCategories } from '../utils/categories'
 import WorkspaceManager from './WorkspaceManager'
@@ -15,6 +13,7 @@ import WeatherLocationPicker from './WeatherLocationPicker'
 import OnboardingGuide from './OnboardingGuide'
 import AutoBackupSettings from './AutoBackupSettings'
 import CategorySubcategories from './CategorySubcategories'
+import AppearancePanel, { getCardLayout } from './AppearancePanel'
 
 // Seções agrupadas por assunto — com 10 itens, uma fileira de abas exigia
 // rolagem horizontal e o usuário não sabia onde procurar.
@@ -63,26 +62,6 @@ const sectionGroups = [
 
 const sections = sectionGroups.flatMap(group => group.items)
 
-const cardLayouts = [
-  { id: 'classic', label: 'Clássico', Icon: LayoutGrid, desc: 'Ícones em grade' },
-  { id: 'wave-particle', label: 'Dualidade', Icon: Waves, desc: 'Onda-partícula' },
-  { id: 'quantum-spin', label: 'Spin', Icon: Atom, desc: 'Spin quântico' },
-  { id: 'cyber', label: 'Cyber', Icon: Cpu, desc: 'Slot netrunner' },
-  { id: 'archive', label: 'Arquivo', Icon: BookOpen, desc: 'Placas editoriais' },
-  { id: 'android', label: 'Android', Icon: ScanEye, desc: 'Scan RK800' },
-  { id: 'berserk', label: 'Painel', Icon: Swords, desc: 'Quadros de mangá' },
-  { id: 'tanzaku', label: 'Tanzaku', Icon: ScrollText, desc: 'Tiras verticais' },
-  { id: 'exsicata', label: 'Exsicata', Icon: Leaf, desc: 'Espécimes prensados' },
-  { id: 'dunas', label: 'Dunas', Icon: MoonStar, desc: 'Placas astronômicas' },
-  { id: 'estilhaco', label: 'Estilhaço', Icon: Sparkle, desc: 'Fragmentos prismáticos' },
-  { id: 'espiral', label: 'Espiral', Icon: Aperture, desc: 'Arcos áureos' },
-  { id: 'lamina', label: 'Lâmina', Icon: SquareStack, desc: 'Placas de vidro' },
-  { id: 'codice', label: 'Códice', Icon: Landmark, desc: 'Arcos do Duomo' },
-  { id: 'abissal', label: 'Abissal', Icon: Droplets, desc: 'Íris óptica abissal' },
-  { id: 'obelisco', label: 'Obelisco', Icon: Pyramid, desc: 'Estelas verticais' },
-  { id: 'jade', label: 'Jade', Icon: Gem, desc: 'Cristais lapidados' },
-]
-
 // Estado selecionado dos cartões de opção — o fundo translúcido vem de
 // `.settings-option[data-selected="true"]` em index.css (Tailwind não gera
 // `bg-accent/10` porque `accent` é uma var CSS sem canal alfa).
@@ -108,13 +87,11 @@ export default function SettingsModal() {
   const settingsSeen = useStore((state) => state.settingsSeen)
   const markSettingsSeen = useStore((state) => state.markSettingsSeen)
   const closeSettings = useStore((state) => state.closeSettings)
+  const setAppearanceDocked = useStore((state) => state.setAppearanceDocked)
   const theme = useStore((state) => state.theme)
   const setTheme = useStore((state) => state.setTheme)
   const cardLayout = useStore((state) => state.cardLayout)
   const setCardLayout = useStore((state) => state.setCardLayout)
-  const pairedLayout = cardLayouts.find((layout) => layout.id === themeLayouts[theme])
-  const motionMode = useStore((state) => state.motionMode)
-  const setMotionMode = useStore((state) => state.setMotionMode)
   const widgets = useStore((state) => state.widgets)
   const setWidgetVisible = useStore((state) => state.setWidgetVisible)
   const siteStats = useStore((state) => state.siteStats)
@@ -141,6 +118,11 @@ export default function SettingsModal() {
   // No celular a navegação vira lista → detalhe; no desktop as duas colunas
   // ficam sempre visíveis e isto é ignorado.
   const [mobileView, setMobileView] = useState('menu')
+  const [peeking, setPeeking] = useState(false)
+  const [initialAppearance, setInitialAppearance] = useState(null)
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true,
+  )
   const [newCategory, setNewCategory] = useState('')
   const [importStatus, setImportStatus] = useState(null)
   const [includeSecrets, setIncludeSecrets] = useState(false)
@@ -148,6 +130,78 @@ export default function SettingsModal() {
   const [batchCategory, setBatchCategory] = useState('')
   const [batchStatus, setBatchStatus] = useState(null)
   const fileInputRef = useRef(null)
+  const panelRef = useRef(null)
+  const openerRef = useRef(null)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e) => setIsDesktop(e.matches)
+    setIsDesktop(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  const isLiveAppearance =
+    settingsOpen && activeTab === 'appearance' && (isDesktop || mobileView === 'content')
+
+  // Sinaliza ao App/WidgetDock que o painel lateral/inferior de prévia ao vivo
+  // está acoplado, para a página se recentralizar no espaço visível.
+  useEffect(() => {
+    setAppearanceDocked(isLiveAppearance && !peeking)
+    return () => setAppearanceDocked(false)
+  }, [isLiveAppearance, peeking, setAppearanceDocked])
+
+  // Fechar com Escape (sem interferir quando a Paleta de Comandos está por cima).
+  useEffect(() => {
+    if (!settingsOpen) return
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return
+      if (useStore.getState().paletteOpen) return
+      e.preventDefault()
+      closeSettings()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [settingsOpen, closeSettings])
+
+  // Gerencia foco ao abrir/fechar (retorna ao gatilho ao fechar).
+  useEffect(() => {
+    if (settingsOpen) {
+      openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      requestAnimationFrame(() => {
+        panelRef.current?.focus({ preventScroll: true })
+      })
+    } else if (openerRef.current) {
+      const target = openerRef.current
+      openerRef.current = null
+      if (document.contains(target)) {
+        target.focus({ preventScroll: true })
+      }
+    }
+  }, [settingsOpen])
+
+  // Abrir numa seção específica (ex.: "Definir cidade" → Widgets) pula o menu.
+  useEffect(() => {
+    if (!settingsOpen) return
+    const snapshot = useStore.getState()
+    setInitialAppearance({ theme: snapshot.theme, cardLayout: snapshot.cardLayout })
+    setPeeking(false)
+
+    if (settingsSection && sections.some(sec => sec.id === settingsSection)) {
+      setActiveTab(settingsSection)
+      setMobileView('content')
+    } else {
+      // Primeira abertura mostra o guia; depois, direto no tema.
+      const nextTab = settingsSeen ? 'appearance' : 'guide'
+      const isTabletOrUp = window.matchMedia('(min-width: 640px)').matches
+      setActiveTab(nextTab)
+      setMobileView(nextTab === 'appearance' && isTabletOrUp ? 'content' : 'menu')
+    }
+    markSettingsSeen()
+    // settingsSeen fica de fora de propósito: marcar como visto não deve
+    // trocar a aba sob os pés de quem acabou de abrir.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settingsOpen, settingsSection])
 
   const handleAddCategory = () => {
     if (newCategory.trim()) {
@@ -229,46 +283,228 @@ export default function SettingsModal() {
     setNewsTopics([topicId])
   }
 
-  // Abrir numa seção específica (ex.: "Definir cidade" → Widgets) pula o menu.
-  useEffect(() => {
-    if (!settingsOpen) return
-    if (settingsSection && sections.some(sec => sec.id === settingsSection)) {
-      setActiveTab(settingsSection)
-      setMobileView('content')
-    } else {
-      // Primeira abertura mostra o guia; depois, direto no tema.
-      setActiveTab(settingsSeen ? 'appearance' : 'guide')
-      setMobileView('menu')
-    }
-    markSettingsSeen()
-    // settingsSeen fica de fora de propósito: marcar como visto não deve
-    // trocar a aba sob os pés de quem acabou de abrir.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settingsOpen, settingsSection])
-
   const selectSection = (id) => {
     setActiveTab(id)
     setMobileView('content')
+    setPeeking(false)
+  }
+
+  const handleRestoreAppearance = () => {
+    if (!initialAppearance) return
+    setTheme(initialAppearance.theme, { syncLayout: false })
+    setCardLayout(initialAppearance.cardLayout)
   }
 
   if (!settingsOpen) return null
 
   const current = sections.find(sec => sec.id === activeTab) || sections[0]
+  const activeThemeTokens = themes[theme]
+  const activeThemeName = activeThemeTokens?.name || theme
+  const activeLayoutMeta = getCardLayout(cardLayout)
+  const hasAppearanceChanged = Boolean(
+    initialAppearance &&
+      (initialAppearance.theme !== theme || initialAppearance.cardLayout !== cardLayout),
+  )
+
+  // Modo "espiar tela cheia": recolhe o painel de aparência para um controle
+  // discreto no canto superior direito (mesma posição do botão de configurações).
+  if (isLiveAppearance && peeking) {
+    return (
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="false"
+        aria-label="Prévia em tela cheia"
+        className="fixed top-4 right-4 z-50 max-w-[calc(100vw-2rem)] focus:outline-none animate-slideIn"
+      >
+        <div className="appearance-drawer bg-card border border-border rounded-xl shadow-2xl px-3 py-2 flex items-center gap-2.5">
+          <span
+            className="w-3.5 h-3.5 rounded-full shrink-0 border"
+            style={{
+              background: `linear-gradient(135deg, ${activeThemeTokens['--bg']} 48%, ${activeThemeTokens['--accent']} 52%)`,
+              borderColor: activeThemeTokens['--border'],
+            }}
+            aria-hidden="true"
+          />
+          <span className="text-xs font-medium text-text max-w-[180px] truncate">
+            {activeThemeName} · {activeLayoutMeta.label}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPeeking(false)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-accent text-bg text-xs font-medium hover:opacity-90 transition-opacity"
+          >
+            <Palette size={13} aria-hidden="true" />
+            Voltar ao painel
+          </button>
+          <button
+            type="button"
+            onClick={closeSettings}
+            className="p-1.5 rounded-lg text-muted hover:text-text transition-colors"
+            aria-label="Fechar configurações"
+            title="Fechar (Esc)"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  // Modo prévia ao vivo de Tema e visual: sem backdrop escuro/desfocado,
+  // acoplado à direita no desktop e como gaveta inferior no celular/tablet.
+  if (isLiveAppearance) {
+    return (
+      <div
+        className="fixed inset-x-0 bottom-0 h-[48dvh] min-h-[300px] max-h-[450px] lg:inset-x-auto lg:top-3 lg:right-3 lg:bottom-3 lg:h-auto lg:max-h-none lg:w-[436px] z-50 flex"
+      >
+        <div
+          ref={panelRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="appearance-drawer-title"
+          className="appearance-drawer bg-card border border-border rounded-t-2xl lg:rounded-2xl shadow-2xl w-full h-full flex overflow-hidden focus:outline-none animate-drawerIn"
+        >
+          {/* Trilho compacto de ícones (desktop) para ir direto a qualquer outra seção */}
+          <nav
+            className="hidden lg:flex flex-col w-12 shrink-0 border-r border-border py-3 px-1.5 gap-3 items-center overflow-y-auto"
+            aria-label="Seções das configurações"
+          >
+            {sectionGroups.map((group, groupIndex) => (
+              <div
+                key={group.label || groupIndex}
+                className={`flex flex-col items-center gap-1 w-full ${
+                  groupIndex > 0 ? 'pt-2 border-t border-border' : ''
+                }`}
+              >
+                {group.items.map(({ id, label, icon: Icon }) => {
+                  const isActive = activeTab === id
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => selectSection(id)}
+                      aria-label={label}
+                      aria-current={isActive ? 'page' : undefined}
+                      title={label}
+                      data-selected={isActive}
+                      className={`settings-nav-item w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${
+                        isActive ? 'text-accent' : 'text-muted hover:text-text hover:bg-bg'
+                      }`}
+                    >
+                      <Icon size={17} aria-hidden="true" />
+                    </button>
+                  )
+                })}
+              </div>
+            ))}
+          </nav>
+
+          {/* Coluna principal de aparência */}
+          <div className="flex flex-col flex-1 min-w-0">
+            {/* Cabeçalho */}
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileView('menu')}
+                  className="lg:hidden inline-flex items-center gap-0.5 -ml-1 px-1.5 py-1 rounded-lg text-xs text-muted hover:text-text transition-colors shrink-0"
+                  aria-label="Voltar para seções das configurações"
+                >
+                  <ChevronLeft size={15} aria-hidden="true" />
+                  <span className="hidden sm:inline">Configurações</span>
+                </button>
+                <div className="min-w-0">
+                  <h2 id="appearance-drawer-title" className="text-sm font-semibold text-text leading-tight">
+                    Tema e visual
+                  </h2>
+                  <p className="text-[11px] text-muted truncate mt-0.5">
+                    {activeThemeName} · {activeLayoutMeta.label}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setPeeking(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-muted hover:text-text hover:bg-bg border border-transparent hover:border-border transition-colors"
+                  title="Ocultar painel para ver tela cheia"
+                  aria-label="Ocultar painel para ver tela cheia"
+                >
+                  <Eye size={15} aria-hidden="true" />
+                  <span className="hidden sm:inline">Tela cheia</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={closeSettings}
+                  className="p-1.5 rounded-lg text-muted hover:text-text transition-colors"
+                  aria-label="Fechar configurações"
+                  title="Fechar (Esc)"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Painel de temas, cards e animações */}
+            <AppearancePanel />
+
+            {/* Rodapé com ação de restaurar + concluir */}
+            <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-t border-border shrink-0">
+              {hasAppearanceChanged ? (
+                <button
+                  type="button"
+                  onClick={handleRestoreAppearance}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-muted hover:text-text hover:bg-bg transition-colors"
+                  title="Voltar ao tema e layout anteriores"
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  Restaurar anterior
+                </button>
+              ) : (
+                <span className="text-[11px] text-muted truncate">
+                  Prévia ao vivo na página
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={closeSettings}
+                className="px-3.5 py-1.5 rounded-lg bg-accent text-bg text-xs font-medium hover:opacity-90 transition-opacity shrink-0"
+              >
+                Concluir
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop" onClick={closeSettings}>
       <div
-        className="bg-card border border-border rounded-2xl w-full max-w-4xl mx-4 h-[min(90vh,820px)] flex flex-col overflow-hidden animate-slideIn"
+        ref={panelRef}
+        tabIndex={-1}
+        className="bg-card border border-border rounded-2xl w-full max-w-4xl mx-4 h-[min(90vh,820px)] flex flex-col overflow-hidden animate-slideIn focus:outline-none"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="Configurações"
+        aria-labelledby="settings-modal-title"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
-          <h2 className="text-lg font-semibold text-text">Configurações</h2>
-          <button onClick={closeSettings} className="text-muted hover:text-text transition-colors" aria-label="Fechar">
-            <X size={20} />
+          <h2 id="settings-modal-title" className="text-lg font-semibold text-text">Configurações</h2>
+          <button
+            type="button"
+            onClick={closeSettings}
+            className="text-muted hover:text-text transition-colors"
+            aria-label="Fechar"
+          >
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -291,6 +527,7 @@ export default function SettingsModal() {
                     return (
                       <button
                         key={id}
+                        type="button"
                         onClick={() => selectSection(id)}
                         aria-current={isActive ? 'page' : undefined}
                         data-selected={isActive}
@@ -298,9 +535,9 @@ export default function SettingsModal() {
                           isActive ? 'text-accent font-medium' : 'text-muted hover:text-text hover:bg-bg'
                         }`}
                       >
-                        <Icon size={16} className="shrink-0" />
+                        <Icon size={16} className="shrink-0" aria-hidden="true" />
                         <span className="flex-1 truncate">{label}</span>
-                        <ChevronRight size={14} className="sm:hidden opacity-50" />
+                        <ChevronRight size={14} className="sm:hidden opacity-50" aria-hidden="true" />
                       </button>
                     )
                   })}
@@ -313,10 +550,11 @@ export default function SettingsModal() {
         <div className={`${mobileView === 'content' ? 'flex' : 'hidden'} sm:flex flex-col flex-1 min-w-0`}>
           <div className="px-6 pt-5 pb-4 border-b border-border shrink-0">
             <button
+              type="button"
               onClick={() => setMobileView('menu')}
               className="sm:hidden flex items-center gap-1 -ml-1 mb-2 text-xs text-muted hover:text-text transition-colors"
             >
-              <ChevronLeft size={14} />
+              <ChevronLeft size={14} aria-hidden="true" />
               Configurações
             </button>
             <h3 className="text-base font-semibold text-text">{current.label}</h3>
@@ -334,95 +572,6 @@ export default function SettingsModal() {
             </div>
           )}
 
-          {/* Appearance Tab */}
-          {activeTab === 'appearance' && (
-            <div className="space-y-6">
-              <div>
-                <h4 className="text-sm font-medium text-muted mb-3">Tema</h4>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {themeList.map(t => {
-                    const tokens = themes[t.id]
-                    return (
-                      <button
-                        key={t.id}
-                        onClick={() => setTheme(t.id)}
-                        data-selected={theme === t.id}
-                        className={optionClass(theme === t.id, 'flex items-center justify-between gap-2 px-3 py-2.5 text-left')}
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <span
-                            className="w-3.5 h-3.5 rounded-full shrink-0 border"
-                            style={{
-                              background: `linear-gradient(135deg, ${tokens['--bg']} 48%, ${tokens['--accent']} 52%)`,
-                              borderColor: tokens['--border'],
-                            }}
-                            aria-hidden="true"
-                          />
-                          <span className="text-sm font-medium text-text truncate">{t.name}</span>
-                        </span>
-                        {theme === t.id && <Check size={14} className="text-accent shrink-0" />}
-                      </button>
-                    )
-                  })}
-                </div>
-                {pairedLayout && pairedLayout.id !== cardLayout && (
-                  <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                    <span>Este tema combina com o layout <strong className="text-text font-medium">{pairedLayout.label}</strong>.</span>
-                    <button onClick={() => setCardLayout(pairedLayout.id)} className="text-accent hover:underline">
-                      Aplicar
-                    </button>
-                  </p>
-                )}
-              </div>
-
-              {/* Card Layout Picker */}
-              <div>
-                <h4 className="text-sm font-medium text-muted mb-3">Estilo dos cards</h4>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {cardLayouts.map(({ id, label, Icon, desc }) => (
-                    <button
-                      key={id}
-                      onClick={() => setCardLayout(id)}
-                      data-selected={cardLayout === id}
-                      className={optionClass(cardLayout === id, 'flex items-center gap-2.5 px-3 py-2.5 text-left')}
-                    >
-                      <Icon size={18} className={`shrink-0 ${cardLayout === id ? 'text-accent' : 'text-muted'}`} />
-                      <span className="min-w-0">
-                        <span className="block text-sm font-medium text-text truncate">{label}</span>
-                        <span className="block text-[11px] text-muted truncate">{desc}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Desempenho / animações */}
-              <div>
-                <h4 className="text-sm font-medium text-muted mb-1 flex items-center gap-2">
-                  <Gauge size={16} />
-                  Animações
-                </h4>
-                <p className="text-xs text-muted mb-3">
-                  O modo <span className="text-text font-medium">Leve</span> desliga brilhos,
-                  órbitas e desfoques decorativos. Use se a página estiver pesando no seu PC.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {motionModes.map(({ id, label, desc }) => (
-                    <button
-                      key={id}
-                      onClick={() => setMotionMode(id)}
-                      data-selected={motionMode === id}
-                      className={optionClass(motionMode === id, 'px-3 py-2.5 text-left')}
-                    >
-                      <span className="block text-sm font-medium text-text">{label}</span>
-                      <span className="block text-[11px] text-muted mt-0.5">{desc}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* Widgets Tab */}
           {activeTab === 'widgets' && (
             <div className="space-y-6">
@@ -432,6 +581,7 @@ export default function SettingsModal() {
                   {widgetOptions.map(({ id, label, desc }) => (
                     <button
                       key={id}
+                      type="button"
                       onClick={() => setWidgetVisible(id, !widgets[id])}
                       role="switch"
                       aria-checked={Boolean(widgets[id])}
@@ -463,6 +613,7 @@ export default function SettingsModal() {
                   só neste navegador e nunca saem dele.
                 </p>
                 <button
+                  type="button"
                   onClick={resetSiteStats}
                   disabled={Object.keys(siteStats).length === 0}
                   className="px-4 py-2.5 bg-bg border border-border rounded-lg text-sm text-muted hover:text-red-500 hover:border-red-500 transition-colors disabled:opacity-40 disabled:hover:text-muted disabled:hover:border-border"
@@ -483,11 +634,12 @@ export default function SettingsModal() {
               <div>
                 <h4 className="text-sm font-medium text-muted mb-3">Provedor Padrão</h4>
                 <div className="grid grid-cols-2 gap-3">
-                  {searchProviders.filter(p => p.type === 'search').map((provider, index) => {
+                  {searchProviders.filter(p => p.type === 'search').map((provider) => {
                     const actualIndex = searchProviders.findIndex(p => p.name === provider.name)
                     return (
                       <button
                         key={provider.name}
+                        type="button"
                         onClick={() => setSearchProvider(actualIndex)}
                         data-selected={searchProvider === actualIndex}
                         className={optionClass(searchProvider === actualIndex, 'p-3 flex items-center gap-3')}
@@ -509,6 +661,7 @@ export default function SettingsModal() {
                 <h4 className="text-sm font-medium text-muted mb-3">Abrir links e pesquisas</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
+                    type="button"
                     onClick={() => setOpenInNewTab(true)}
                     data-selected={openInNewTab}
                     className={optionClass(openInNewTab, 'p-3 text-left')}
@@ -518,6 +671,7 @@ export default function SettingsModal() {
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => setOpenInNewTab(false)}
                     data-selected={!openInNewTab}
                     className={optionClass(!openInNewTab, 'p-3 text-left')}
@@ -590,8 +744,9 @@ export default function SettingsModal() {
                   ].map(topic => (
                     <button
                       key={topic.id}
+                      type="button"
                       onClick={() => selectTopic(topic.id)}
-                      className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                      className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                         newsTopics.includes(topic.id)
                           ? 'bg-accent text-bg'
                           : 'bg-bg border border-border text-muted hover:text-text'
@@ -643,7 +798,9 @@ export default function SettingsModal() {
                     className="flex-1 px-4 py-3 bg-bg border border-border rounded-lg text-text placeholder-muted focus:border-accent transition-colors"
                   />
                   <button
+                    type="button"
                     onClick={handleAddCategory}
+                    aria-label="Adicionar categoria"
                     className="px-4 py-3 bg-accent rounded-lg text-bg font-medium hover:opacity-90 transition-opacity"
                   >
                     <Plus size={20} />
@@ -674,6 +831,7 @@ export default function SettingsModal() {
                   Incluir chaves de API (DeepSeek / legadas)
                 </label>
                 <button
+                  type="button"
                   onClick={handleExport}
                   className="flex items-center gap-2 px-4 py-3 bg-accent rounded-lg text-bg font-medium hover:opacity-90 transition-opacity"
                 >
@@ -695,6 +853,7 @@ export default function SettingsModal() {
                   className="hidden"
                 />
                 <button
+                  type="button"
                   onClick={() => fileInputRef.current?.click()}
                   className="flex items-center gap-2 px-4 py-3 bg-bg border border-border rounded-lg text-text font-medium hover:border-accent transition-colors"
                 >
@@ -743,6 +902,7 @@ export default function SettingsModal() {
                   </select>
                   
                   <button
+                    type="button"
                     onClick={handleBatchImport}
                     disabled={!batchUrls.trim()}
                     className="flex items-center gap-2 px-6 py-3 bg-accent rounded-lg text-bg font-medium hover:opacity-90 transition-opacity disabled:opacity-50"

@@ -45,6 +45,8 @@ export default function App() {
   const theme = useStore((state) => state.theme)
   const searchProvider = useStore((state) => state.searchProvider)
   const openSettings = useStore((state) => state.openSettings)
+  const settingsOpen = useStore((state) => state.settingsOpen)
+  const appearanceDocked = useStore((state) => state.appearanceDocked)
   const motionMode = useStore((state) => state.motionMode)
   useEasterEggs()
   useKeyboardShortcuts()
@@ -68,7 +70,10 @@ export default function App() {
   }, [theme, searchProvider])
 
   return (
-    <div className={`min-h-screen relative orbit-shell ${theme === 'nous-archive' ? 'archive-theme-shell' : ''} ${theme === 'detroit' ? 'dbh-theme-shell' : ''} ${theme === 'berserk' ? 'berserk-theme-shell' : ''}`}>
+    <div
+      data-appearance-docked={appearanceDocked ? 'true' : undefined}
+      className={`min-h-screen relative orbit-shell ${theme === 'nous-archive' ? 'archive-theme-shell' : ''} ${theme === 'detroit' ? 'dbh-theme-shell' : ''} ${theme === 'berserk' ? 'berserk-theme-shell' : ''}`}
+    >
       {/* Star canvas for space theme */}
       <StarCanvas />
       {/* Cometa do cursor — só no Premium Dark e fora do modo leve. */}
@@ -90,11 +95,15 @@ export default function App() {
       <WallpaperBackdrop />
 
       {/* Main content */}
-      <div className="relative z-10">
+      <div className="relative z-10 orbit-stage">
         {/* Settings button */}
         <button
+          type="button"
           onClick={openSettings}
-          className="fixed top-4 right-4 p-3 bg-card border border-border rounded-xl text-muted hover:text-accent hover:border-accent transition-colors z-20"
+          aria-label="Configurações"
+          className={`fixed top-4 right-4 p-3 bg-card border border-border rounded-xl text-muted hover:text-accent hover:border-accent transition-[color,border-color,opacity] z-20 ${
+            settingsOpen ? 'opacity-0 pointer-events-none' : ''
+          }`}
           title="Configurações"
         >
           <Settings size={20} />

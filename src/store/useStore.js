@@ -10,7 +10,7 @@ import {
 } from "../utils/storage";
 import { FREQUENT_CATEGORY } from "../utils/frequent";
 import { DEFAULT_CATEGORY, normalizeCategories, mergeCategories } from "../utils/categories";
-import { applyTheme, resolveTheme } from "../themes/themes";
+import { applyTheme, resolveTheme, themeLayouts } from "../themes/themes";
 import { resolveCardLayout } from "../utils/cardLayout";
 import { applyMotion } from "../utils/motion";
 import { loadAgenda, rolloverAgenda, parseAgendaInput, minutesNow, timeToMinutes } from "../utils/agenda";
@@ -164,6 +164,9 @@ const useStore = create((set, get) => ({
     return resolved;
   })(),
 
+  // Aplicar automaticamente o layout próprio de cada tema ao trocá-lo (quando houver par em themeLayouts).
+  syncThemeLayout: storage.get("sync_theme_layout") !== false,
+
   // Motion / desempenho — 'auto' | 'full' | 'reduced'
   motionMode: storage.get("motion_mode") || "auto",
 
@@ -201,6 +204,7 @@ const useStore = create((set, get) => ({
   // UI State
   settingsOpen: false,
   settingsSection: null,
+  appearanceDocked: false,
   addSiteOpen: false,
   editingSite: null,
   deleteConfirmId: null,
@@ -760,10 +764,21 @@ const useStore = create((set, get) => ({
   },
 
   // Actions — Theme & Layout
-  setTheme: (theme) => {
+  setTheme: (theme, { syncLayout } = {}) => {
     const resolved = resolveTheme(theme);
+    const shouldSync = syncLayout ?? get().syncThemeLayout;
+    const paired = shouldSync ? themeLayouts[resolved] : null;
+    const nextLayout = paired ? resolveCardLayout(paired) : null;
+
     storage.set("theme", resolved);
     applyTheme(resolved);
+
+    if (nextLayout) {
+      storage.set("card_layout", nextLayout);
+      set({ theme: resolved, cardLayout: nextLayout });
+      return;
+    }
+
     set({ theme: resolved });
   },
 
@@ -772,6 +787,25 @@ const useStore = create((set, get) => ({
     storage.set("card_layout", resolved);
     set({ cardLayout: resolved });
   },
+
+  setSyncThemeLayout: (value) => {
+    const next = Boolean(value);
+    storage.set("sync_theme_layout", next);
+
+    if (next) {
+      const paired = themeLayouts[get().theme];
+      if (paired) {
+        const nextLayout = resolveCardLayout(paired);
+        storage.set("card_layout", nextLayout);
+        set({ syncThemeLayout: next, cardLayout: nextLayout });
+        return;
+      }
+    }
+
+    set({ syncThemeLayout: next });
+  },
+
+  setAppearanceDocked: (docked) => set({ appearanceDocked: Boolean(docked) }),
 
   setMotionMode: (mode) => {
     storage.set("motion_mode", mode);
@@ -852,7 +886,7 @@ const useStore = create((set, get) => ({
   // Também é usado direto como onClick — o evento não pode virar seção.
   openSettings: (section) =>
     set({ settingsOpen: true, settingsSection: typeof section === "string" ? section : null }),
-  closeSettings: () => set({ settingsOpen: false, settingsSection: null }),
+  closeSettings: () => set({ settingsOpen: false, settingsSection: null, appearanceDocked: false }),
 
   openPalette: () => set({ paletteOpen: true }),
   closePalette: () => set({ paletteOpen: false }),
@@ -932,6 +966,7 @@ const useStore = create((set, get) => ({
           }
           return resolved;
         })(),
+        syncThemeLayout: storage.get("sync_theme_layout") !== false,
         motionMode: storage.get("motion_mode") || "auto",
         searchProvider: storage.get("search_provider") || 0,
         newsProvider: (() => {

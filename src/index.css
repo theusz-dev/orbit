@@ -4397,3 +4397,94 @@ input:focus, button:focus, select:focus {
 .palette-item[data-active="true"] {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
+
+/* Painel lateral/inferior de prévia ao vivo em Tema e visual */
+@keyframes drawerInBottom {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes drawerInRight {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.appearance-drawer {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.animate-drawerIn {
+  animation: drawerInBottom 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.orbit-stage {
+  transition: padding-right 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.orbit-widget-dock {
+  transition: right 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+@media (min-width: 1024px) {
+  .animate-drawerIn {
+    animation-name: drawerInRight;
+  }
+
+  .orbit-shell[data-appearance-docked="true"] {
+    --appearance-drawer-offset: 452px;
+  }
+
+  .orbit-shell[data-appearance-docked="true"] .orbit-stage {
+    padding-right: var(--appearance-drawer-offset);
+  }
+
+  .orbit-shell[data-appearance-docked="true"] .orbit-widget-dock {
+    right: calc(1rem + var(--appearance-drawer-offset));
+  }
+
+  [data-theme="premium-dark"] .orbit-shell[data-appearance-docked="true"]::before,
+  [data-theme="premium-dark"] .orbit-shell[data-appearance-docked="true"]::after,
+  [data-theme="sumie"] .orbit-shell[data-appearance-docked="true"]::before,
+  .orbit-shell[data-appearance-docked="true"] .berserk-eclipse {
+    left: calc(50% - var(--appearance-drawer-offset) / 2);
+  }
+}
+
+/* Berserk usa vermelho escuro como --accent: text-bg (#070505) ficaria com
+   contraste baixo nos botões primários do painel de aparência. */
+[data-theme="berserk"] .appearance-drawer button.bg-accent {
+  color: var(--berserk-bone, #f5ede0);
+}
+
+@media (max-width: 1023px) {
+  .orbit-shell[data-appearance-docked="true"] .orbit-stage {
+    padding-bottom: 50dvh;
+  }
+
+  .orbit-shell[data-appearance-docked="true"] .orbit-widget-dock {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+[data-motion="reduced"] .appearance-drawer {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-motion="reduced"] .animate-drawerIn,
+[data-motion="reduced"] .orbit-stage,
+[data-motion="reduced"] .orbit-widget-dock {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drawerIn,
+  .orbit-stage,
+  .orbit-widget-dock {
+    animation: none;
+    transition: none;
+  }
+}
