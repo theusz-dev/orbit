@@ -1,0 +1,1472 @@
+/* =========================================================
+   TEMAS 7–12: ESFERA · RINASCIMENTO · ABISMO AZUL · MAR ABERTO · PILAR ESTELAR · NEBULOSA JADE
+   Cada bloco @@id contém tema + layout pareado (usável em qualquer tema).
+   ========================================================= */
+
+/* @@esfera START */
+/* 1385541 — Esfera: orbe safira-violeta com coroa de plasma lavanda à esquerda. */
+
+[data-theme="esfera"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 60% 45% at 80% 10%, rgba(45, 110, 235, 0.22), transparent 72%),
+    radial-gradient(ellipse 55% 45% at 15% 55%, rgba(188, 72, 255, 0.22), transparent 70%),
+    linear-gradient(180deg, #070312 0%, #100622 100%);
+  background-attachment: fixed;
+}
+
+[data-theme="esfera"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="esfera"] ::selection {
+  background: rgba(207, 115, 255, 0.38);
+  color: #fff;
+}
+
+[data-theme="esfera"] {
+  scrollbar-color: rgba(207, 115, 255, 0.36) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="esfera"] .theme-masthead {
+  border-bottom: 1px solid rgba(207, 115, 255, 0.26);
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+}
+
+[data-theme="esfera"] .theme-masthead strong {
+  color: var(--esfera-flare);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.44em;
+  text-shadow: -6px 0 18px rgba(246, 220, 255, 0.8), 6px 0 18px rgba(61, 139, 255, 0.55);
+}
+
+[data-theme="esfera"] .orbit-clock > div:first-child {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #faf4ff;
+  text-shadow: -4px 0 28px rgba(207, 115, 255, 0.65), 4px 0 28px rgba(61, 139, 255, 0.45);
+}
+
+[data-theme="esfera"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--accent);
+  opacity: 1;
+}
+
+[data-theme="esfera"] .orbit-clock > div:last-child {
+  color: #e4d4f8;
+  font-size: 0.84rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(8, 4, 18, 0.92);
+}
+
+[data-theme="esfera"] .orbit-search-section p,
+[data-theme="esfera"] .orbit-category-filter button:not(.bg-accent) {
+  text-shadow: 0 1px 8px rgba(8, 4, 18, 0.92);
+}
+
+[data-theme="esfera"] .bg-card {
+  border-color: rgba(207, 115, 255, 0.26);
+  box-shadow: inset 2px 0 14px -8px rgba(246, 220, 255, 0.35), 0 14px 32px -18px #000;
+}
+
+[data-theme="esfera"] .orbit-search input {
+  border-radius: 999px;
+  background: rgba(16, 8, 34, 0.78);
+  backdrop-filter: blur(8px);
+  border-color: rgba(207, 115, 255, 0.34);
+  box-shadow: inset 3px 0 14px -4px rgba(246, 220, 255, 0.55);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-theme="esfera"] .orbit-search input:focus {
+  outline: none;
+  border-color: var(--esfera-flare);
+  box-shadow: inset 4px 0 16px -4px rgba(246, 220, 255, 0.8), 0 0 36px -8px rgba(207, 115, 255, 0.6);
+}
+
+[data-theme="esfera"] button.bg-accent,
+[data-theme="esfera"] a.bg-accent,
+[data-theme="esfera"] .orbit-category-filter .bg-accent {
+  background: linear-gradient(120deg, var(--esfera-flare), var(--accent));
+  color: #100520 !important;
+  font-weight: 700;
+  box-shadow: 0 0 22px -4px rgba(207, 115, 255, 0.65);
+}
+
+[data-theme="esfera"] a.bg-card {
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+[data-theme="esfera"] a.bg-card:hover {
+  border-color: rgba(246, 220, 255, 0.55);
+  transform: translateY(-2px);
+}
+
+[data-theme="esfera"] .modal-backdrop {
+  background: rgba(6, 2, 16, 0.78);
+}
+
+[data-theme="esfera"] .modal-backdrop > .bg-card {
+  border-color: rgba(207, 115, 255, 0.38);
+  box-shadow: 0 42px 96px -26px #000, -14px 0 60px -24px rgba(207, 115, 255, 0.42);
+}
+
+/* Layout Orbe — esfera celeste 3D com crescente de plasma branco-lavanda à esquerda. */
+.orbe-sphere {
+  --ob-blue: var(--esfera-blue, #3d8bff);
+  --ob-flare: var(--esfera-flare, #f6dcff);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 66% 32%, color-mix(in srgb, var(--ob-blue) 62%, transparent), transparent 48%),
+    radial-gradient(circle at 30% 62%, rgba(207, 115, 255, 0.52), transparent 52%),
+    radial-gradient(circle at 50% 50%, #1c2266 0%, #110829 72%, #080414 100%);
+  box-shadow:
+    inset 6px 0 14px color-mix(in srgb, var(--ob-flare) 85%, transparent),
+    inset 14px 0 24px rgba(207, 115, 255, 0.45),
+    -4px 0 18px rgba(207, 115, 255, 0.4),
+    0 12px 24px -10px #000;
+  cursor: pointer;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+}
+
+@media (min-width: 640px) {
+  .orbe-sphere { width: 92px; height: 92px; }
+}
+
+.orbe-site:hover .orbe-sphere,
+.orbe-sphere:focus-visible {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow:
+    inset 8px 0 18px var(--ob-flare),
+    inset 18px 0 30px rgba(207, 115, 255, 0.65),
+    -8px 0 28px rgba(207, 115, 255, 0.65),
+    4px 0 24px rgba(61, 139, 255, 0.42),
+    0 16px 28px -10px #000;
+}
+
+.orbe-sphere:focus-visible {
+  outline: 1px solid var(--ob-flare);
+  outline-offset: 4px;
+}
+
+/* Crescente luminoso na borda esquerda (assinatura da imagem 1385541). */
+.orbe-crescent {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 195deg, transparent 0 12deg, var(--ob-flare) 56deg, rgba(207, 115, 255, 0.65) 115deg, transparent 175deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+}
+
+/* Arco orbital que surge e gira no hover. */
+.orbe-orbit {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  border-left-color: var(--ob-flare);
+  border-top-color: color-mix(in srgb, var(--ob-blue) 75%, transparent);
+  opacity: 0;
+  transform: rotate(-35deg) scale(0.92);
+  pointer-events: none;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+}
+
+.orbe-site:hover .orbe-orbit {
+  opacity: 0.9;
+  transform: rotate(25deg) scale(1);
+}
+
+.orbe-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: rgba(248, 244, 255, 0.94);
+  box-shadow: 0 0 18px rgba(207, 115, 255, 0.45);
+}
+
+.orbe-icon img {
+  width: 1.3rem;
+  height: 1.3rem;
+  object-fit: contain;
+}
+
+.orbe-icon > span {
+  color: #160830;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.orbe-name {
+  max-width: 6.5rem;
+  margin-top: 0.68rem;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.orbe-site:hover .orbe-name {
+  color: var(--text);
+}
+/* @@esfera END */
+
+/* @@rinascimento START */
+/* 1412175 — Rinascimento (TEMA CLARO): pergaminho florentino, pena sépia,
+   terracota do Duomo, mármore e folhas de ouro. */
+
+[data-theme="rinascimento"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 65% 40% at 15% 0%, rgba(156, 65, 34, 0.1), transparent 68%),
+    radial-gradient(ellipse 55% 40% at 88% 100%, rgba(181, 134, 46, 0.12), transparent 68%),
+    linear-gradient(180deg, #ede4d1 0%, var(--bg) 52%, #ddd0b7 100%);
+  background-attachment: fixed;
+}
+
+/* Textura sutil de pergaminho envelhecido (# escapado como %23). */
+[data-theme="rinascimento"] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.065;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+[data-theme="rinascimento"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="rinascimento"] ::selection {
+  background: var(--accent);
+  color: #f8f2e4;
+}
+
+[data-theme="rinascimento"] {
+  scrollbar-color: rgba(56, 42, 30, 0.35) transparent;
+  scrollbar-width: thin;
+}
+
+/* Cabeçalho gravado em capitais romanas — referência direta à faixa RINASCIMENTO da imagem. */
+[data-theme="rinascimento"] .theme-masthead {
+  border-top: 1px solid rgba(56, 42, 30, 0.28);
+  border-bottom: 3px double rgba(56, 42, 30, 0.42);
+  margin-top: 0.6rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  color: var(--muted);
+}
+
+[data-theme="rinascimento"] .theme-masthead strong {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: var(--text);
+}
+
+[data-theme="rinascimento"] .orbit-clock > div:first-child {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+[data-theme="rinascimento"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--accent);
+  opacity: 1;
+}
+
+[data-theme="rinascimento"] .orbit-clock > div:last-child {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+[data-theme="rinascimento"] .rounded-md,
+[data-theme="rinascimento"] .rounded-lg,
+[data-theme="rinascimento"] .rounded-xl,
+[data-theme="rinascimento"] .rounded-2xl,
+[data-theme="rinascimento"] .orbit-category-filter .rounded-full {
+  border-radius: 3px;
+}
+
+[data-theme="rinascimento"] .bg-card {
+  border-color: rgba(56, 42, 30, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(181, 134, 46, 0.14), 0 4px 14px -8px rgba(35, 27, 20, 0.22);
+}
+
+[data-theme="rinascimento"] .orbit-search input {
+  border-radius: 2px;
+  border-color: rgba(56, 42, 30, 0.36);
+  background: rgba(246, 240, 228, 0.92);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px rgba(246, 240, 228, 0.8), inset 0 0 0 3px rgba(181, 134, 46, 0.22);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+[data-theme="rinascimento"] .orbit-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(156, 65, 34, 0.18);
+}
+
+[data-theme="rinascimento"] .orbit-search > div[aria-hidden] {
+  display: none;
+}
+
+/* Contraste garantido: texto creme sobre terracota escuro (#9c4122). */
+[data-theme="rinascimento"] button.bg-accent,
+[data-theme="rinascimento"] a.bg-accent,
+[data-theme="rinascimento"] .orbit-category-filter .bg-accent {
+  color: #f8f2e4 !important;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+[data-theme="rinascimento"] .orbit-category-filter button:not(.bg-accent):not(.flex-shrink-0) {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+
+[data-theme="rinascimento"] h2,
+[data-theme="rinascimento"] h3 {
+  font-family: 'Cinzel', Georgia, serif;
+  letter-spacing: 0.06em;
+}
+
+[data-theme="rinascimento"] a.bg-card {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+[data-theme="rinascimento"] a.bg-card:hover {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent), 0 6px 16px -10px rgba(35, 27, 20, 0.28);
+}
+
+[data-theme="rinascimento"] .modal-backdrop {
+  background: rgba(32, 23, 15, 0.55);
+}
+
+[data-theme="rinascimento"] .modal-backdrop > .bg-card {
+  border-color: rgba(56, 42, 30, 0.52);
+  box-shadow: 0 0 0 4px #e6dcc6, 0 0 0 5px rgba(181, 134, 46, 0.55), 0 36px 80px -26px rgba(24, 16, 10, 0.55);
+}
+
+/* Layout Códice — lâmina de pergaminho com geometria vitruviana e algarismo romano. */
+.codice-plate {
+  --cd-gold: var(--rina-gold, #b5862e);
+  --cd-terra: var(--rina-terracotta, #9c4122);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  aspect-ratio: 1 / 1.12;
+  overflow: hidden;
+  padding: 0.45rem 0.5rem 0.58rem;
+  border: 1px solid rgba(56, 42, 30, 0.45);
+  border-radius: 2px;
+  background:
+    linear-gradient(155deg, #f7f1e3 0%, #ede3ce 62%, #e3d5ba 100%);
+  box-shadow:
+    inset 0 0 0 3px #f4ede0,
+    inset 0 0 0 4px rgba(56, 42, 30, 0.24),
+    0 6px 14px -10px rgba(35, 27, 20, 0.45);
+  color: #231b14;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.codice-site:hover .codice-plate,
+.codice-plate:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--cd-terra);
+  box-shadow:
+    inset 0 0 0 3px #f7f1e3,
+    inset 0 0 0 4px color-mix(in srgb, var(--cd-gold) 70%, transparent),
+    0 14px 22px -14px rgba(35, 27, 20, 0.5);
+}
+
+.codice-plate:focus-visible {
+  outline: 1px solid var(--cd-terra);
+  outline-offset: 3px;
+}
+
+.codice-geo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgba(56, 42, 30, 0.14);
+  stroke-width: 0.9;
+  pointer-events: none;
+  transition: stroke 240ms ease;
+}
+
+.codice-site:hover .codice-geo {
+  stroke: color-mix(in srgb, var(--cd-gold) 52%, transparent);
+}
+
+.codice-head {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.1rem 0.15rem 0;
+}
+
+.codice-num {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--cd-terra);
+}
+
+.codice-rosette {
+  width: 8px;
+  height: 8px;
+  border: 1px solid color-mix(in srgb, var(--cd-gold) 85%, #5c4218);
+  transform: rotate(45deg);
+  background: color-mix(in srgb, var(--cd-terra) 22%, transparent);
+}
+
+.codice-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  border: 1px solid rgba(56, 42, 30, 0.32);
+  background: #fbf8f0;
+  box-shadow: 0 2px 6px rgba(35, 27, 20, 0.12);
+}
+
+.codice-icon img {
+  width: 1.3rem;
+  height: 1.3rem;
+  object-fit: contain;
+}
+
+.codice-icon > span {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cd-terra);
+}
+
+.codice-name {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.63rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* @@rinascimento END */
+
+/* @@abismo START */
+/* 546083 — Abismo Azul: silêncio azul-prússia com estrelas bioluminescentes. */
+
+[data-theme="abismo"] body {
+  background-color: var(--bg);
+}
+
+[data-theme="abismo"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="abismo"] ::selection {
+  background: rgba(41, 204, 255, 0.34);
+  color: #fff;
+}
+
+[data-theme="abismo"] {
+  scrollbar-color: rgba(41, 204, 255, 0.34) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="abismo"] .theme-masthead {
+  border-bottom: 1px solid rgba(41, 204, 255, 0.22);
+  font-size: 0.66rem;
+  letter-spacing: 0.26em;
+}
+
+[data-theme="abismo"] .theme-masthead strong {
+  color: var(--abismo-core);
+  font-weight: 500;
+  letter-spacing: 0.46em;
+  text-shadow: 0 0 20px rgba(41, 204, 255, 0.6);
+}
+
+[data-theme="abismo"] .orbit-clock > div:first-child {
+  font-weight: 200;
+  letter-spacing: 0.02em;
+  color: #edf7ff;
+  text-shadow: 0 0 36px rgba(41, 204, 255, 0.42);
+}
+
+[data-theme="abismo"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--accent);
+  opacity: 1;
+}
+
+[data-theme="abismo"] .orbit-clock > div:last-child {
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+[data-theme="abismo"] .bg-card {
+  border-color: rgba(41, 204, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(204, 245, 255, 0.08), 0 16px 34px -20px #000;
+}
+
+[data-theme="abismo"] .orbit-search input {
+  border-radius: 999px;
+  background: rgba(5, 16, 32, 0.78);
+  backdrop-filter: blur(8px);
+  border-color: rgba(41, 204, 255, 0.3);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-theme="abismo"] .orbit-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(41, 204, 255, 0.14), 0 0 38px -10px rgba(41, 204, 255, 0.5);
+}
+
+[data-theme="abismo"] button.bg-accent,
+[data-theme="abismo"] a.bg-accent,
+[data-theme="abismo"] .orbit-category-filter .bg-accent {
+  color: #020c18 !important;
+  font-weight: 700;
+  box-shadow: 0 0 22px -6px rgba(41, 204, 255, 0.65);
+}
+
+[data-theme="abismo"] a.bg-card {
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+[data-theme="abismo"] a.bg-card:hover {
+  border-color: rgba(41, 204, 255, 0.55);
+  transform: translateY(-2px);
+}
+
+[data-theme="abismo"] .modal-backdrop {
+  background: rgba(1, 5, 14, 0.78);
+}
+
+[data-theme="abismo"] .modal-backdrop > .bg-card {
+  border-color: rgba(41, 204, 255, 0.34);
+  box-shadow: 0 42px 96px -26px #000, 0 0 70px -28px rgba(41, 204, 255, 0.32);
+}
+
+/* Layout Abissal — portal azul-prússia translúcido com estrela bioluminescente. */
+.abissal-portal {
+  --ab-spark: #29ccff;
+  --ab-core: var(--abismo-core, #ccf5ff);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  padding: 0.72rem 0.45rem 0.58rem;
+  border: 1px solid rgba(41, 204, 255, 0.28);
+  border-radius: 20px 20px 10px 10px;
+  background:
+    radial-gradient(ellipse 85% 65% at 65% 24%, rgba(16, 106, 194, 0.36), transparent 68%),
+    linear-gradient(175deg, rgba(6, 20, 42, 0.92) 0%, rgba(2, 9, 20, 0.96) 100%);
+  box-shadow: inset 0 1px 0 rgba(204, 245, 255, 0.16), 0 12px 24px -14px #000;
+  color: #e6f3ff;
+  cursor: pointer;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.abissal-portal[data-teal="true"] {
+  --ab-spark: var(--abismo-teal, #1ad9cc);
+}
+
+.abissal-site:hover .abissal-portal,
+.abissal-portal:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--ab-spark);
+  box-shadow:
+    inset 0 1px 0 rgba(204, 245, 255, 0.35),
+    0 16px 30px -14px #000,
+    0 0 28px -8px color-mix(in srgb, var(--ab-spark) 60%, transparent);
+}
+
+.abissal-portal:focus-visible {
+  outline: 1px solid var(--ab-spark);
+  outline-offset: 3px;
+}
+
+/* Véu bioluminescente que desliza sobre o portal no hover. */
+.abissal-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--star-x, 50%) var(--star-y, 24%), color-mix(in srgb, var(--ab-spark) 42%, transparent), transparent 62%);
+  opacity: 0.45;
+  transition: opacity 260ms ease;
+}
+
+.abissal-site:hover .abissal-veil {
+  opacity: 0.95;
+}
+
+/* Estrela bioluminescente que se abre em cruz de 4 pontas no hover. */
+.abissal-spark {
+  position: absolute;
+  top: var(--star-y, 22%);
+  left: var(--star-x, 55%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ab-core);
+  box-shadow: 0 0 8px var(--ab-spark), 0 0 16px var(--ab-spark);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.abissal-spark::before,
+.abissal-spark::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--ab-core);
+  opacity: 0.45;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.abissal-spark::before {
+  width: 24px;
+  height: 1px;
+  transform: translate(-50%, -50%) scaleX(0.35);
+}
+
+.abissal-spark::after {
+  width: 1px;
+  height: 24px;
+  transform: translate(-50%, -50%) scaleY(0.35);
+}
+
+.abissal-site:hover .abissal-spark::before {
+  opacity: 0.95;
+  transform: translate(-50%, -50%) scaleX(1.25);
+}
+
+.abissal-site:hover .abissal-spark::after {
+  opacity: 0.95;
+  transform: translate(-50%, -50%) scaleY(1.25);
+}
+
+.abissal-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-top: 0.25rem;
+  border-radius: 12px;
+  background: rgba(238, 249, 255, 0.94);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--ab-spark) 45%, transparent);
+}
+
+.abissal-icon img {
+  width: 1.35rem;
+  height: 1.35rem;
+  object-fit: contain;
+}
+
+.abissal-icon > span {
+  color: #051c36;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.abissal-name {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* @@abismo END */
+
+/* @@mar-aberto START */
+/* 767597 — Mar Aberto (TEMA CLARO): pintura a óleo marítima do século XIX —
+   céu cerúleo com cúmulos ao sol, lona de vela e mar esmeralda-turquesa. */
+
+[data-theme="mar-aberto"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 68% 44% at 86% 8%, rgba(114, 184, 214, 0.56), transparent 72%),
+    radial-gradient(ellipse 74% 52% at 22% 18%, rgba(250, 248, 240, 0.85), transparent 72%),
+    linear-gradient(180deg, #ddeaf0 0%, #eaece8 54%, #c6dfe4 100%);
+  background-attachment: fixed;
+}
+
+/* Trama fina de tela a óleo + craquelê quase imperceptível (# como %23). */
+[data-theme="mar-aberto"] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+[data-theme="mar-aberto"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="mar-aberto"] ::selection {
+  background: var(--accent);
+  color: #f6f9f9;
+}
+
+[data-theme="mar-aberto"] {
+  scrollbar-color: rgba(12, 102, 114, 0.36) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="mar-aberto"] .theme-masthead {
+  border-bottom: 1px solid rgba(12, 102, 114, 0.28);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+}
+
+[data-theme="mar-aberto"] .theme-masthead strong {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--text);
+}
+
+[data-theme="mar-aberto"] .theme-masthead-action {
+  border: 1px solid rgba(12, 102, 114, 0.38);
+  background: rgba(250, 248, 242, 0.8);
+  color: var(--text);
+}
+
+[data-theme="mar-aberto"] .theme-masthead-action:hover,
+[data-theme="mar-aberto"] .theme-masthead-action[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #f6f9f9;
+}
+
+[data-theme="mar-aberto"] .orbit-clock > div:first-child {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #0e2c34;
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.7);
+}
+
+[data-theme="mar-aberto"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--accent);
+  opacity: 1;
+}
+
+[data-theme="mar-aberto"] .orbit-clock > div:last-child {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+[data-theme="mar-aberto"] .bg-card {
+  border-color: rgba(12, 102, 114, 0.24);
+  box-shadow: 0 8px 22px -14px rgba(8, 52, 62, 0.25);
+}
+
+[data-theme="mar-aberto"] .orbit-search input {
+  background: rgba(252, 250, 245, 0.9);
+  border-color: rgba(12, 102, 114, 0.32);
+  box-shadow: 0 10px 24px -16px rgba(8, 52, 62, 0.28);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+[data-theme="mar-aberto"] .orbit-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(12, 102, 114, 0.16), 0 12px 26px -14px rgba(8, 52, 62, 0.32);
+}
+
+[data-theme="mar-aberto"] .orbit-search > div[aria-hidden] {
+  opacity: 0.22;
+}
+
+/* Contraste garantido: texto branco-espuma sobre verde-mar escuro (#0c6672). */
+[data-theme="mar-aberto"] button.bg-accent,
+[data-theme="mar-aberto"] a.bg-accent,
+[data-theme="mar-aberto"] .orbit-category-filter .bg-accent {
+  color: #f6f9f9 !important;
+  font-weight: 600;
+}
+
+[data-theme="mar-aberto"] h2,
+[data-theme="mar-aberto"] h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+[data-theme="mar-aberto"] a.bg-card {
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-theme="mar-aberto"] a.bg-card:hover {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--mar-ochre), 0 10px 20px -14px rgba(8, 52, 62, 0.28);
+  transform: translateY(-2px);
+}
+
+[data-theme="mar-aberto"] .orbit-news-section {
+  border-top-color: rgba(12, 102, 114, 0.28);
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(180deg, rgba(244, 248, 248, 0.88) 0%, rgba(238, 245, 246, 0.95) 32%, rgba(238, 245, 246, 0.96) 100%);
+  backdrop-filter: blur(6px);
+}
+
+[data-motion="reduced"][data-theme="mar-aberto"] .orbit-news-section {
+  backdrop-filter: none;
+}
+
+[data-theme="mar-aberto"] footer {
+  background: rgba(238, 245, 246, 0.94);
+}
+
+[data-theme="mar-aberto"] .modal-backdrop {
+  background: rgba(8, 34, 42, 0.52);
+}
+
+[data-theme="mar-aberto"] .modal-backdrop > .bg-card {
+  border-color: rgba(12, 102, 114, 0.4);
+  box-shadow: 0 36px 80px -26px rgba(6, 36, 44, 0.45);
+}
+
+/* Layout Carta Náutica — lona de vela ao sol, rumo de bússola e onda esmeralda na base. */
+.nautica-card {
+  --nt-sea: var(--mar-sea, #0b5563);
+  --nt-ochre: var(--mar-ochre, #bd7138);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  aspect-ratio: 1 / 1.08;
+  overflow: hidden;
+  padding: 0.48rem 0.45rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--nt-sea) 34%, transparent);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fbf9f3 0%, #f1eadc 66%, #e7dfce 100%);
+  box-shadow: 0 8px 18px -12px rgba(8, 52, 62, 0.35);
+  color: #102a31;
+  cursor: pointer;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.nautica-site:hover .nautica-card,
+.nautica-card:focus-visible {
+  transform: translateY(-4px) rotate(-1.2deg);
+  border-color: var(--nt-sea);
+  box-shadow: 0 14px 26px -14px rgba(8, 52, 62, 0.42);
+}
+
+.nautica-card:focus-visible {
+  outline: 2px solid var(--nt-sea);
+  outline-offset: 3px;
+}
+
+.nautica-bearing {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  color: #4b6972;
+}
+
+.nautica-bearing span {
+  color: var(--nt-ochre);
+  font-weight: 700;
+}
+
+.nautica-bearing b {
+  font-weight: 500;
+}
+
+.nautica-icon {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  margin-bottom: 0.35rem;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--nt-sea) 28%, transparent);
+  background: #ffffff;
+  box-shadow: 0 3px 8px rgba(8, 52, 62, 0.14);
+}
+
+.nautica-icon img {
+  width: 1.3rem;
+  height: 1.3rem;
+  object-fit: contain;
+}
+
+.nautica-icon > span {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--nt-sea);
+}
+
+.nautica-wave {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 36%;
+  pointer-events: none;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nautica-site:hover .nautica-wave {
+  transform: translateY(-2px) scaleY(1.06);
+}
+
+.nautica-wave-back {
+  fill: #17828b;
+  opacity: 0.85;
+}
+
+.nautica-wave-front {
+  fill: var(--nt-sea);
+}
+
+.nautica-wave-foam {
+  fill: none;
+  stroke: #edf7f6;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+.nautica-name {
+  position: relative;
+  z-index: 2;
+  max-width: 96%;
+  overflow: hidden;
+  color: #f4faf9;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px rgba(4, 24, 30, 0.65);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* @@mar-aberto END */
+
+/* @@pilar START */
+/* 791016 — Pilar Estelar: coluna cósmica vertical com farol ciano no topo,
+   espinha rubra incandescente e estrelas vermelhas no azul-noite. */
+
+[data-theme="pilar"] body {
+  background-color: var(--bg);
+}
+
+[data-theme="pilar"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="pilar"] ::selection {
+  background: rgba(255, 77, 46, 0.38);
+  color: #fff;
+}
+
+[data-theme="pilar"] {
+  scrollbar-color: rgba(82, 229, 255, 0.36) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="pilar"] .theme-masthead {
+  border-bottom: 1px solid rgba(82, 229, 255, 0.24);
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+}
+
+[data-theme="pilar"] .theme-masthead strong {
+  color: #f4fbff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  text-shadow: 0 -4px 16px rgba(82, 229, 255, 0.65), 0 4px 16px rgba(255, 59, 36, 0.55);
+}
+
+[data-theme="pilar"] .orbit-clock > div:first-child {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #f5fbff;
+  text-shadow: 0 2px 14px rgba(5, 9, 18, 0.92), 0 -4px 26px rgba(82, 229, 255, 0.55), 0 6px 26px rgba(255, 59, 36, 0.38);
+}
+
+[data-theme="pilar"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--pilar-cyan);
+  opacity: 1;
+}
+
+[data-theme="pilar"] .orbit-clock > div:last-child {
+  color: #c7d9ec;
+  font-size: 0.82rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(5, 9, 18, 0.94);
+}
+
+[data-theme="pilar"] .bg-card {
+  border-color: rgba(82, 229, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(82, 229, 255, 0.24), inset 0 -1px 0 rgba(255, 59, 36, 0.22), 0 14px 32px -18px #000;
+}
+
+[data-theme="pilar"] .orbit-search input {
+  background: rgba(9, 15, 28, 0.84);
+  backdrop-filter: blur(8px);
+  border-color: rgba(82, 229, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(82, 229, 255, 0.4), inset 0 -1px 0 rgba(255, 59, 36, 0.36);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-theme="pilar"] .orbit-search input:focus {
+  outline: none;
+  border-color: var(--pilar-cyan);
+  box-shadow: 0 -6px 24px -10px rgba(82, 229, 255, 0.6), 0 6px 24px -10px rgba(255, 59, 36, 0.55);
+}
+
+[data-theme="pilar"] button.bg-accent,
+[data-theme="pilar"] a.bg-accent,
+[data-theme="pilar"] .orbit-category-filter .bg-accent {
+  background: linear-gradient(125deg, var(--pilar-amber), var(--accent));
+  color: #0b0710 !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: 0 0 22px -6px rgba(255, 77, 46, 0.65);
+}
+
+[data-theme="pilar"] a.bg-card {
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+[data-theme="pilar"] a.bg-card:hover {
+  border-color: rgba(255, 77, 46, 0.55);
+  transform: translateY(-2px);
+}
+
+[data-theme="pilar"] .modal-backdrop {
+  background: rgba(4, 7, 16, 0.78);
+}
+
+[data-theme="pilar"] .modal-backdrop > .bg-card {
+  border-color: rgba(82, 229, 255, 0.34);
+  box-shadow: 0 42px 96px -26px #000, 0 -14px 50px -24px rgba(82, 229, 255, 0.3), 0 14px 50px -24px rgba(255, 59, 36, 0.3);
+}
+
+/* Layout Obelisco — estela vertical alta 3:4 com topo ciano e base rubra em brasa. */
+.obelisco-site {
+  max-width: 112px;
+}
+
+.obelisco-stele {
+  --ob-cyan: var(--pilar-cyan, #52e5ff);
+  --ob-crimson: var(--pilar-crimson, #ff3b24);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  padding: 0.95rem 0.4rem 0.68rem;
+  border: 1px solid rgba(82, 229, 255, 0.24);
+  border-top-color: color-mix(in srgb, var(--ob-cyan) 72%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--ob-crimson) 75%, transparent);
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse 85% 34% at 50% 0%, color-mix(in srgb, var(--ob-cyan) 32%, transparent), transparent 72%),
+    radial-gradient(ellipse 90% 36% at 50% 100%, color-mix(in srgb, var(--ob-crimson) 38%, transparent), transparent 72%),
+    linear-gradient(180deg, #0b1629 0%, #090c16 52%, #180a0d 100%);
+  box-shadow: 0 12px 24px -14px #000;
+  color: #eef4fa;
+  cursor: pointer;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
+}
+
+.obelisco-site:hover .obelisco-stele,
+.obelisco-stele:focus-visible {
+  transform: translateY(-5px);
+  border-top-color: #d6fbff;
+  border-bottom-color: #ff9e52;
+  box-shadow:
+    0 -8px 22px -10px color-mix(in srgb, var(--ob-cyan) 65%, transparent),
+    0 12px 26px -10px color-mix(in srgb, var(--ob-crimson) 62%, transparent);
+}
+
+.obelisco-stele:focus-visible {
+  outline: 1px solid var(--ob-cyan);
+  outline-offset: 3px;
+}
+
+/* Farol ciano no ápice do obelisco. */
+.obelisco-crown {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 44%;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #e0ffff, transparent);
+  box-shadow: 0 2px 14px var(--ob-cyan);
+  pointer-events: none;
+}
+
+/* Espinha rubra na base. */
+.obelisco-spine {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 58%;
+  height: 3px;
+  border-radius: 4px 4px 0 0;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--ob-crimson), #ff9e52, transparent);
+  box-shadow: 0 -2px 14px var(--ob-crimson);
+  pointer-events: none;
+}
+
+/* Estrela rubra lateral — assinatura da imagem 791016. */
+.obelisco-ruby {
+  position: absolute;
+  right: 11px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff6248;
+  box-shadow: 0 0 8px #ff3b24, 0 0 14px rgba(255, 59, 36, 0.7);
+  pointer-events: none;
+}
+
+.obelisco-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  margin-top: 0.45rem;
+  border-radius: 8px;
+  background: rgba(242, 249, 255, 0.94);
+  box-shadow: 0 0 16px rgba(82, 229, 255, 0.35);
+}
+
+.obelisco-icon img {
+  width: 1.35rem;
+  height: 1.35rem;
+  object-fit: contain;
+}
+
+.obelisco-icon > span {
+  color: #0b1629;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.obelisco-name {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* @@pilar END */
+
+/* @@esmeralda START */
+/* 881506 — Nebulosa Jade: cúpula esmeralda-viridiana com coração água-marinha. */
+
+[data-theme="esmeralda"] body {
+  background-color: var(--bg);
+}
+
+[data-theme="esmeralda"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="esmeralda"] ::selection {
+  background: rgba(58, 230, 168, 0.36);
+  color: #02120a;
+}
+
+[data-theme="esmeralda"] {
+  scrollbar-color: rgba(58, 230, 168, 0.36) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="esmeralda"] .theme-masthead {
+  border-bottom: 1px solid rgba(58, 230, 168, 0.24);
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+}
+
+[data-theme="esmeralda"] .theme-masthead strong {
+  color: var(--jade-aqua);
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  text-shadow: 0 0 20px rgba(58, 230, 168, 0.55);
+}
+
+[data-theme="esmeralda"] .orbit-clock > div:first-child {
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  color: #effff8;
+  text-shadow: 0 0 34px rgba(58, 230, 168, 0.45);
+}
+
+[data-theme="esmeralda"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--accent);
+  opacity: 1;
+}
+
+[data-theme="esmeralda"] .orbit-clock > div:last-child {
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+[data-theme="esmeralda"] .bg-card {
+  border-color: rgba(58, 230, 168, 0.24);
+  box-shadow: inset 0 1px 0 rgba(110, 247, 223, 0.1), 0 14px 32px -18px #000;
+}
+
+[data-theme="esmeralda"] .orbit-search input {
+  background: rgba(6, 20, 14, 0.8);
+  backdrop-filter: blur(8px);
+  border-color: rgba(58, 230, 168, 0.32);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-theme="esmeralda"] .orbit-search input:focus {
+  outline: none;
+  border-color: var(--jade-aqua);
+  box-shadow: 0 0 0 3px rgba(58, 230, 168, 0.14), 0 0 38px -10px rgba(58, 230, 168, 0.5);
+}
+
+[data-theme="esmeralda"] button.bg-accent,
+[data-theme="esmeralda"] a.bg-accent,
+[data-theme="esmeralda"] .orbit-category-filter .bg-accent {
+  color: #03150c !important;
+  font-weight: 700;
+  box-shadow: 0 0 22px -6px rgba(58, 230, 168, 0.65);
+}
+
+[data-theme="esmeralda"] a.bg-card {
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+[data-theme="esmeralda"] a.bg-card:hover {
+  border-color: rgba(110, 247, 223, 0.55);
+  transform: translateY(-2px);
+}
+
+[data-theme="esmeralda"] .modal-backdrop {
+  background: rgba(2, 10, 6, 0.78);
+}
+
+[data-theme="esmeralda"] .modal-backdrop > .bg-card {
+  border-color: rgba(58, 230, 168, 0.36);
+  box-shadow: 0 42px 96px -26px #000, 0 0 70px -28px rgba(58, 230, 168, 0.34);
+}
+
+/* Layout Jade — gema octogonal lapidada com reflexo especular diagonal. */
+.jade-frame {
+  --jd-aqua: var(--jade-aqua, #6ef7df);
+  --jd-vir: var(--jade-viridian, #178a57);
+  --clip: polygon(11% 0, 89% 0, 100% 11%, 100% 89%, 89% 100%, 11% 100%, 0 89%, 0 11%);
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 1.5px;
+  clip-path: var(--clip);
+  background: linear-gradient(var(--jade-angle, 135deg), var(--jd-aqua), var(--jd-vir) 48%, rgba(58, 230, 168, 0.32) 100%);
+  cursor: pointer;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease;
+}
+
+.jade-site:hover .jade-frame,
+.jade-frame:focus-visible {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 10px 18px rgba(58, 230, 168, 0.34));
+}
+
+.jade-frame:focus-visible {
+  outline: none;
+}
+
+.jade-gem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 0.72rem 0.35rem 0.62rem;
+  clip-path: var(--clip);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(110, 247, 223, 0.28), rgba(23, 138, 87, 0.24) 45%, rgba(6, 20, 13, 0.96) 88%);
+  color: #e8faf2;
+  overflow: hidden;
+}
+
+/* Facetas cristalinas internas em dois ângulos. */
+.jade-facets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--jade-angle, 135deg), rgba(110, 247, 223, 0.14) 0 44%, transparent 44.5% 100%),
+    linear-gradient(225deg, rgba(255, 255, 255, 0.07) 0 36%, transparent 36.5% 100%);
+}
+
+/* Brilho especular que varre a lapidação no hover. */
+.jade-sheen {
+  position: absolute;
+  inset: -20%;
+  width: 44%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent, rgba(205, 255, 242, 0.24), transparent);
+  transform: translateX(-160%);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jade-site:hover .jade-sheen {
+  transform: translateX(320%);
+}
+
+.jade-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  margin-top: 0.12rem;
+  border-radius: 9px;
+  background: rgba(240, 253, 247, 0.94);
+  box-shadow: 0 0 18px rgba(58, 230, 168, 0.45);
+}
+
+.jade-icon img {
+  width: 1.3rem;
+  height: 1.3rem;
+  object-fit: contain;
+}
+
+.jade-icon > span {
+  color: #062919;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.jade-name {
+  position: relative;
+  z-index: 1;
+  max-width: 94%;
+  overflow: hidden;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* @@esmeralda END */

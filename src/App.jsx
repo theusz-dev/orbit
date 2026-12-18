@@ -25,6 +25,7 @@ import DetroitZen from './components/DetroitZen'
 import BerserkAsh from './components/BerserkAsh'
 import ThemeMasthead from './components/ThemeMasthead'
 import LofiRain from './components/LofiRain'
+import WallpaperBackdrop from './components/WallpaperBackdrop'
 import BackupReminder from './components/BackupReminder'
 
 const SettingsModal = lazy(() => import('./components/SettingsModal'))
@@ -83,6 +84,7 @@ export default function App() {
       )}
       {theme === 'berserk' && <BerserkAsh />}
       {theme === 'lofi' && <LofiRain />}
+      <WallpaperBackdrop />
 
       {/* Main content */}
       <div className="relative z-10">

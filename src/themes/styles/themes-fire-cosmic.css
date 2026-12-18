@@ -1,0 +1,1358 @@
+/* =========================================================
+   TEMAS 1–6: CÁUSTICA · SUPERNOVA · MAGMA · PULSAR · VÓRTICE · MONÓLITO
+   Cada bloco @@id contém tema + layout pareado (usável em qualquer tema).
+   ========================================================= */
+
+/* @@caustica START */
+/* 1034949 — Cáustica: interferômetro óptico laranja-fogo sobre negro absoluto. */
+
+[data-theme="caustica"] body {
+  background-color: var(--bg);
+}
+
+[data-theme="caustica"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="caustica"] ::selection {
+  background: rgba(255, 90, 31, 0.38);
+  color: #fff6f0;
+}
+
+[data-theme="caustica"] {
+  scrollbar-color: rgba(255, 90, 31, 0.4) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="caustica"] .theme-masthead {
+  border-bottom: 1px solid rgba(255, 90, 31, 0.38);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  color: var(--muted);
+}
+
+[data-theme="caustica"] .theme-masthead strong {
+  color: var(--caustica-core);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  text-shadow: 0 0 18px rgba(255, 90, 31, 0.65);
+}
+
+[data-theme="caustica"] .orbit-clock > div:first-child {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #fff5ec;
+  text-shadow: 0 0 28px rgba(255, 90, 31, 0.55), 0 0 8px rgba(255, 184, 120, 0.45);
+}
+
+[data-theme="caustica"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--accent);
+  opacity: 1;
+}
+
+[data-theme="caustica"] .orbit-clock > div:last-child {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--caustica-core);
+}
+
+[data-theme="caustica"] .rounded-md,
+[data-theme="caustica"] .rounded-lg,
+[data-theme="caustica"] .rounded-xl,
+[data-theme="caustica"] .rounded-2xl {
+  border-radius: 2px;
+}
+
+[data-theme="caustica"] .bg-card {
+  border-color: rgba(255, 90, 31, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 184, 120, 0.1), 0 12px 28px -18px rgba(0, 0, 0, 0.95);
+}
+
+[data-theme="caustica"] .orbit-search input {
+  border-radius: 2px;
+  border-color: rgba(255, 90, 31, 0.4);
+  background: rgba(16, 5, 1, 0.86);
+  box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+[data-theme="caustica"] .orbit-search input:focus {
+  outline: none;
+  border-color: var(--caustica-core);
+  box-shadow: inset 2px 0 0 var(--caustica-core), inset -2px 0 0 var(--caustica-core), 0 0 28px -4px rgba(255, 90, 31, 0.45);
+}
+
+[data-theme="caustica"] .orbit-category-filter .rounded-full {
+  border-radius: 2px;
+}
+
+[data-theme="caustica"] button.bg-accent,
+[data-theme="caustica"] a.bg-accent,
+[data-theme="caustica"] .orbit-category-filter .bg-accent {
+  color: #080200 !important;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 20px -4px rgba(255, 90, 31, 0.7);
+}
+
+[data-theme="caustica"] a.bg-card {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+[data-theme="caustica"] a.bg-card:hover {
+  border-color: rgba(255, 109, 41, 0.65);
+  box-shadow: inset 2px 0 0 var(--accent), 0 0 24px -12px rgba(255, 90, 31, 0.4);
+}
+
+[data-theme="caustica"] .modal-backdrop {
+  background: rgba(6, 2, 0, 0.78);
+}
+
+[data-theme="caustica"] .modal-backdrop > .bg-card {
+  border-color: rgba(255, 90, 31, 0.45);
+  box-shadow: 0 0 0 1px rgba(255, 184, 120, 0.14), 0 40px 90px -24px #000, 0 0 60px -20px rgba(255, 90, 31, 0.35);
+}
+
+/* Layout Retícula — câmara óptica vertical com trilhos laser e curvas cáusticas. */
+.reticula-panel {
+  --rc-core: var(--caustica-core, #ffb878);
+  --rc-beam: var(--caustica-beam, #ff6d29);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  padding: 0.5rem 0.45rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--rc-beam) 38%, transparent);
+  border-radius: 2px;
+  background:
+    radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--rc-beam) 20%, transparent), transparent 64%),
+    linear-gradient(90deg, rgba(12, 4, 1, 0.94) 0 14%, rgba(30, 9, 2, 0.84) 14% 86%, rgba(12, 4, 1, 0.94) 86% 100%);
+  color: #fdeae0;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.reticula-site:hover .reticula-panel,
+.reticula-panel:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--rc-core);
+  box-shadow: 0 14px 28px -16px #000, 0 0 24px -6px color-mix(in srgb, var(--rc-beam) 65%, transparent);
+}
+
+.reticula-panel:focus-visible {
+  outline: 1px solid var(--rc-core);
+  outline-offset: 3px;
+}
+
+.reticula-curves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--rc-beam);
+  stroke-width: 0.9;
+  opacity: 0.34;
+  transition: opacity 220ms ease;
+}
+
+.reticula-curves .reticula-axis {
+  stroke: var(--rc-core);
+  stroke-width: 0.7;
+  opacity: 0.75;
+}
+
+.reticula-site:hover .reticula-curves {
+  opacity: 0.85;
+}
+
+/* Trilhos verticais laser da câmara central (14% de cada lado). */
+.reticula-rails {
+  position: absolute;
+  inset: 0 14%;
+  pointer-events: none;
+  border-left: 1.5px solid color-mix(in srgb, var(--rc-beam) 58%, transparent);
+  border-right: 1.5px solid color-mix(in srgb, var(--rc-beam) 58%, transparent);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.reticula-site:hover .reticula-rails {
+  border-color: var(--rc-core);
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--rc-beam) 32%, transparent);
+}
+
+.reticula-code {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  padding-right: 16%;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.48rem;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--rc-core) 72%, transparent);
+}
+
+.reticula-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 4px;
+  background: rgba(255, 246, 238, 0.92);
+  border: 1px solid color-mix(in srgb, var(--rc-core) 55%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--rc-beam) 48%, transparent);
+  transition: transform 200ms ease;
+}
+
+.reticula-site:hover .reticula-icon {
+  transform: scale(1.06);
+}
+
+.reticula-icon img {
+  width: 1.35rem;
+  height: 1.35rem;
+  object-fit: contain;
+}
+
+.reticula-icon > span {
+  color: #1c0700;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.reticula-name {
+  position: relative;
+  z-index: 1;
+  max-width: 82%;
+  overflow: hidden;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* @@caustica END */
+
+/* @@supernova START */
+/* 1043504 — Supernova: explosão prismática radial sobre vácuo negro. */
+
+[data-theme="supernova"] body {
+  background-color: var(--bg);
+}
+
+[data-theme="supernova"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="supernova"] ::selection {
+  background: rgba(255, 77, 109, 0.4);
+  color: #fff;
+}
+
+[data-theme="supernova"] {
+  scrollbar-color: rgba(255, 77, 109, 0.35) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="supernova"] .theme-masthead {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+}
+
+[data-theme="supernova"] .theme-masthead strong {
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  background: linear-gradient(90deg, var(--sn-emerald), var(--sn-gold), var(--accent), var(--sn-magenta));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme="supernova"] .orbit-clock > div:first-child {
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: -3px 0 22px rgba(46, 232, 165, 0.35), 3px 0 22px rgba(232, 42, 163, 0.35);
+}
+
+[data-theme="supernova"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--sn-gold);
+  opacity: 1;
+}
+
+[data-theme="supernova"] .orbit-clock > div:last-child {
+  color: #d7cde3;
+  font-size: 0.84rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+[data-theme="supernova"] .bg-card {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.92);
+}
+
+[data-theme="supernova"] .orbit-search input {
+  background: rgba(12, 8, 20, 0.8);
+  backdrop-filter: blur(8px);
+  border-color: rgba(255, 255, 255, 0.18);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-theme="supernova"] .orbit-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: -12px 0 28px -12px rgba(46, 232, 165, 0.55), 12px 0 28px -12px rgba(232, 42, 163, 0.55);
+}
+
+[data-theme="supernova"] button.bg-accent,
+[data-theme="supernova"] a.bg-accent,
+[data-theme="supernova"] .orbit-category-filter .bg-accent {
+  background: linear-gradient(110deg, var(--sn-gold), var(--accent), var(--sn-magenta));
+  color: #09040d !important;
+  font-weight: 700;
+  box-shadow: 0 0 24px -6px rgba(255, 77, 109, 0.65);
+}
+
+[data-theme="supernova"] a.bg-card {
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+[data-theme="supernova"] a.bg-card:hover {
+  border-color: rgba(255, 212, 77, 0.5);
+  transform: translateY(-2px);
+}
+
+[data-theme="supernova"] .modal-backdrop {
+  background: rgba(4, 2, 10, 0.76);
+}
+
+[data-theme="supernova"] .modal-backdrop > .bg-card {
+  border-color: rgba(255, 77, 109, 0.34);
+  box-shadow: 0 42px 96px -28px #000, -18px 0 60px -28px rgba(46, 232, 165, 0.3), 18px 0 60px -28px rgba(232, 42, 163, 0.32);
+}
+
+/* Layout Estilhaço — fragmento prismático chanfrado com explosão espectral no hover. */
+.estilhaco-frame {
+  --clip: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 1.5px;
+  clip-path: var(--clip);
+  background: linear-gradient(135deg, var(--sn-hue, #ff4d6d), color-mix(in srgb, var(--sn-alt, #2ee8a5) 75%, transparent) 60%, rgba(255, 255, 255, 0.25));
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+}
+
+.estilhaco-site:hover .estilhaco-frame,
+.estilhaco-frame:focus-visible {
+  transform: translateY(-4px) scale(1.02);
+  filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--sn-hue, #ff4d6d) 38%, transparent));
+}
+
+.estilhaco-frame:focus-visible {
+  outline: none;
+}
+
+.estilhaco-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 0.72rem 0.45rem 0.6rem;
+  clip-path: var(--clip);
+  background:
+    radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--sn-hue, #ff4d6d) 24%, transparent), transparent 65%),
+    rgba(11, 7, 18, 0.94);
+  color: #f6f0fa;
+  overflow: hidden;
+}
+
+/* Raios prismáticos que irrompem do centro no hover. */
+.estilhaco-burst {
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 28deg,
+    color-mix(in srgb, var(--sn-hue, #ff4d6d) 38%, transparent) 38deg,
+    transparent 52deg 130deg,
+    color-mix(in srgb, var(--sn-alt, #2ee8a5) 36%, transparent) 148deg,
+    transparent 168deg 245deg,
+    color-mix(in srgb, var(--sn-hue, #ff4d6d) 30%, transparent) 265deg,
+    transparent 290deg 360deg
+  );
+  opacity: 0.25;
+  transform: scale(0.7) rotate(0deg);
+  transition: opacity 280ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.estilhaco-site:hover .estilhaco-burst {
+  opacity: 0.9;
+  transform: scale(1.12) rotate(32deg);
+}
+
+.estilhaco-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-top: 0.15rem;
+  border-radius: 10px;
+  background: rgba(252, 248, 255, 0.93);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--sn-hue, #ff4d6d) 48%, transparent);
+}
+
+.estilhaco-icon img {
+  width: 1.4rem;
+  height: 1.4rem;
+  object-fit: contain;
+}
+
+.estilhaco-icon > span {
+  color: #160a24;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.estilhaco-name {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* @@supernova END */
+
+/* @@magma START */
+/* 1081995 — Magma: basalto vulcânico fendido por lava incandescente diagonal. */
+
+[data-theme="magma"] body {
+  background-color: var(--bg);
+}
+
+[data-theme="magma"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="magma"] ::selection {
+  background: rgba(255, 109, 43, 0.38);
+  color: #fff5ec;
+}
+
+[data-theme="magma"] {
+  scrollbar-color: rgba(255, 109, 43, 0.38) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="magma"] .theme-masthead {
+  border-bottom: 1px solid rgba(255, 109, 43, 0.28);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+}
+
+[data-theme="magma"] .theme-masthead strong {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.38em;
+  color: var(--magma-gold);
+  text-shadow: 0 0 22px rgba(255, 109, 43, 0.55);
+}
+
+[data-theme="magma"] .theme-masthead-action {
+  border: 1px solid rgba(255, 109, 43, 0.42);
+  background: rgba(24, 14, 13, 0.72);
+  color: var(--text);
+}
+
+[data-theme="magma"] .theme-masthead-action:hover,
+[data-theme="magma"] .theme-masthead-action[aria-pressed="true"] {
+  border-color: var(--magma-gold);
+  background: rgba(255, 109, 43, 0.2);
+  color: var(--magma-gold);
+}
+
+[data-theme="magma"] .orbit-clock > div:first-child {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #fff2e6;
+  text-shadow: 0 2px 32px rgba(255, 109, 43, 0.45);
+}
+
+[data-theme="magma"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--accent);
+  opacity: 1;
+}
+
+[data-theme="magma"] .orbit-clock > div:last-child {
+  color: #d6a992;
+  font-size: 0.82rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+[data-theme="magma"] .bg-card {
+  border-color: rgba(255, 109, 43, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 190, 85, 0.08), 0 14px 32px -18px #000;
+}
+
+[data-theme="magma"] .orbit-search input {
+  background: rgba(20, 11, 11, 0.86);
+  border-color: rgba(255, 109, 43, 0.34);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-theme="magma"] .orbit-search input:focus {
+  outline: none;
+  border-color: var(--magma-gold);
+  box-shadow: 0 0 0 3px rgba(255, 109, 43, 0.16), 0 0 36px -10px rgba(255, 109, 43, 0.55);
+}
+
+[data-theme="magma"] button.bg-accent,
+[data-theme="magma"] a.bg-accent,
+[data-theme="magma"] .orbit-category-filter .bg-accent {
+  background: linear-gradient(125deg, var(--magma-gold), var(--accent));
+  color: #120705 !important;
+  font-weight: 700;
+  box-shadow: 0 0 22px -6px rgba(255, 109, 43, 0.65);
+}
+
+[data-theme="magma"] a.bg-card {
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+[data-theme="magma"] a.bg-card:hover {
+  border-color: rgba(255, 190, 85, 0.55);
+  transform: translateY(-2px);
+}
+
+[data-theme="magma"] .modal-backdrop {
+  background: rgba(10, 5, 5, 0.78);
+}
+
+[data-theme="magma"] .modal-backdrop > .bg-card {
+  border-color: rgba(255, 109, 43, 0.38);
+  box-shadow: 0 44px 96px -24px #000, 0 0 70px -28px rgba(255, 109, 43, 0.35);
+}
+
+/* Layout Basalto — laje de pedra vulcânica com veios de lava que inflamam no hover. */
+.basalto-slab {
+  --mg-gold: var(--magma-gold, #ffbe55);
+  --mg-ember: var(--magma-ember, #d93a12);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  padding: 0.72rem 0.45rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--mg-ember) 45%, #2a1c1d);
+  border-radius: 6px;
+  background:
+    linear-gradient(138deg, #241719 0%, #160e10 48%, #1e1211 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 200, 140, 0.08), 0 10px 22px -14px #000;
+  color: #f7e9df;
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.basalto-site:hover .basalto-slab,
+.basalto-slab:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--mg-gold);
+  box-shadow:
+    inset 0 0 24px -10px color-mix(in srgb, var(--mg-ember) 75%, transparent),
+    0 14px 28px -12px rgba(0, 0, 0, 0.9),
+    0 0 24px -8px rgba(255, 109, 43, 0.55);
+}
+
+.basalto-slab:focus-visible {
+  outline: 1px solid var(--mg-gold);
+  outline-offset: 3px;
+}
+
+.basalto-veins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.basalto-vein-glow {
+  stroke: var(--mg-ember);
+  stroke-width: 5.5;
+  opacity: 0.24;
+  transition: opacity 260ms ease, stroke 260ms ease;
+}
+
+.basalto-vein-core {
+  stroke: #ff6d2b;
+  stroke-width: 1.4;
+  opacity: 0.55;
+  transition: opacity 260ms ease, stroke 260ms ease;
+}
+
+.basalto-site:hover .basalto-vein-glow {
+  opacity: 0.65;
+  stroke: #ff6d2b;
+}
+
+.basalto-site:hover .basalto-vein-core {
+  opacity: 1;
+  stroke: var(--mg-gold);
+}
+
+.basalto-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 8px;
+  background: rgba(252, 244, 236, 0.93);
+  border: 1px solid rgba(255, 190, 85, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+.basalto-icon img {
+  width: 1.4rem;
+  height: 1.4rem;
+  object-fit: contain;
+}
+
+.basalto-icon > span {
+  color: #1c0c09;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.basalto-name {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  background: rgba(14, 8, 9, 0.72);
+  overflow: hidden;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* @@magma END */
+
+/* @@pulsar START */
+/* 1304589 — Pulsar: contraste térmico entre caverna azul-gelo e poeira rubra. */
+
+[data-theme="pulsar"] body {
+  background-color: var(--bg);
+}
+
+[data-theme="pulsar"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="pulsar"] ::selection {
+  background: rgba(108, 212, 255, 0.32);
+  color: #fff;
+}
+
+[data-theme="pulsar"] {
+  scrollbar-color: rgba(207, 56, 34, 0.42) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="pulsar"] .theme-masthead {
+  border-bottom: 1px solid rgba(207, 56, 34, 0.35);
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+}
+
+[data-theme="pulsar"] .theme-masthead strong {
+  color: var(--pulsar-core);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.44em;
+  text-shadow: 0 0 22px rgba(108, 212, 255, 0.75);
+}
+
+[data-theme="pulsar"] .orbit-clock > div:first-child {
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  color: #eef8ff;
+  text-shadow: 0 0 34px rgba(108, 212, 255, 0.55), 0 0 12px rgba(222, 246, 255, 0.4);
+}
+
+[data-theme="pulsar"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--accent);
+  opacity: 1;
+}
+
+[data-theme="pulsar"] .orbit-clock > div:last-child {
+  color: #d6a49e;
+  font-size: 0.82rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+[data-theme="pulsar"] .bg-card {
+  border-color: rgba(207, 56, 34, 0.34);
+  box-shadow: inset 0 0 24px -14px rgba(108, 212, 255, 0.16), 0 14px 32px -18px #000;
+}
+
+[data-theme="pulsar"] .orbit-search input {
+  background: rgba(15, 8, 10, 0.84);
+  backdrop-filter: blur(8px);
+  border-color: rgba(207, 56, 34, 0.44);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-theme="pulsar"] .orbit-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108, 212, 255, 0.16), 0 0 36px -8px rgba(108, 212, 255, 0.5);
+}
+
+[data-theme="pulsar"] button.bg-accent,
+[data-theme="pulsar"] a.bg-accent,
+[data-theme="pulsar"] .orbit-category-filter .bg-accent {
+  color: #050d14 !important;
+  font-weight: 700;
+  box-shadow: 0 0 22px -4px rgba(108, 212, 255, 0.65);
+}
+
+[data-theme="pulsar"] a.bg-card {
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+[data-theme="pulsar"] a.bg-card:hover {
+  border-color: rgba(108, 212, 255, 0.58);
+  transform: translateY(-2px);
+}
+
+[data-theme="pulsar"] .modal-backdrop {
+  background: rgba(8, 3, 4, 0.78);
+}
+
+[data-theme="pulsar"] .modal-backdrop > .bg-card {
+  border-color: rgba(207, 56, 34, 0.42);
+  box-shadow: 0 42px 96px -26px #000, 0 0 60px -24px rgba(108, 212, 255, 0.3);
+}
+
+/* Layout Núcleo — câmara escura de borda carmesim com coração azul-gelo. */
+.nucleo-panel {
+  --ps-core: var(--pulsar-core, #def6ff);
+  --ps-crimson: var(--pulsar-crimson, #cf3822);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  padding: 0.72rem 0.45rem 0.58rem;
+  border: 1px solid color-mix(in srgb, var(--ps-crimson) 55%, transparent);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(108, 212, 255, 0.28) 0%, rgba(28, 76, 108, 0.22) 34%, rgba(62, 14, 12, 0.46) 68%, rgba(11, 5, 6, 0.96) 100%);
+  box-shadow:
+    inset 0 0 22px -6px color-mix(in srgb, var(--ps-crimson) 52%, transparent),
+    0 12px 24px -14px #000;
+  color: #edf5fa;
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.nucleo-site:hover .nucleo-panel,
+.nucleo-panel:focus-visible {
+  transform: translateY(-3px);
+  border-color: #6cd4ff;
+  box-shadow:
+    inset 0 0 24px -8px rgba(108, 212, 255, 0.45),
+    0 14px 30px -14px #000,
+    0 0 26px -8px rgba(108, 212, 255, 0.5);
+}
+
+.nucleo-panel:focus-visible {
+  outline: 1px solid #6cd4ff;
+  outline-offset: 3px;
+}
+
+.nucleo-cavern {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 68%;
+  height: 68%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  background: radial-gradient(circle, rgba(222, 246, 255, 0.44), rgba(108, 212, 255, 0.14) 55%, transparent 74%);
+  pointer-events: none;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+}
+
+.nucleo-site:hover .nucleo-cavern {
+  transform: translate(-50%, -50%) scale(1.22);
+}
+
+/* Raios de difração da estrela pulsar (acendem no hover). */
+.nucleo-spikes {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 72%;
+  height: 72%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.5);
+  opacity: 0;
+  background:
+    linear-gradient(90deg, transparent, var(--ps-core), transparent) center / 100% 1.5px no-repeat,
+    linear-gradient(0deg, transparent, var(--ps-core), transparent) center / 1.5px 100% no-repeat;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.nucleo-site:hover .nucleo-spikes {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 0.85;
+}
+
+.nucleo-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.45rem;
+  height: 2.45rem;
+  margin-top: 0.1rem;
+  border-radius: 50%;
+  background: rgba(238, 248, 255, 0.94);
+  box-shadow: 0 0 18px rgba(108, 212, 255, 0.6);
+}
+
+.nucleo-icon img {
+  width: 1.35rem;
+  height: 1.35rem;
+  object-fit: contain;
+}
+
+.nucleo-icon > span {
+  color: #0b2436;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nucleo-name {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* @@pulsar END */
+
+/* @@vortice START */
+/* 1344087 — Vórtice: espiral áurea ciano-dourada e engenharia cósmica. */
+
+[data-theme="vortice"] body {
+  background-color: var(--bg);
+}
+
+[data-theme="vortice"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="vortice"] ::selection {
+  background: rgba(255, 190, 66, 0.36);
+  color: #fff;
+}
+
+[data-theme="vortice"] {
+  scrollbar-color: rgba(66, 201, 255, 0.36) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="vortice"] .theme-masthead {
+  border-bottom: 1px solid rgba(66, 201, 255, 0.28);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+}
+
+[data-theme="vortice"] .theme-masthead strong {
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  color: var(--accent);
+  text-shadow: 0 0 22px rgba(255, 190, 66, 0.55);
+}
+
+[data-theme="vortice"] .orbit-clock > div:first-child {
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f7faff;
+  text-shadow: 0 0 32px rgba(66, 201, 255, 0.45), 0 0 18px rgba(255, 190, 66, 0.3);
+}
+
+[data-theme="vortice"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--accent);
+  opacity: 1;
+}
+
+[data-theme="vortice"] .orbit-clock > div:last-child {
+  color: var(--vortice-cyan);
+  font-size: 0.8rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+[data-theme="vortice"] .bg-card {
+  border-color: rgba(66, 201, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 190, 66, 0.1), 0 14px 32px -18px #000;
+}
+
+[data-theme="vortice"] .orbit-search input {
+  background: rgba(9, 15, 30, 0.82);
+  backdrop-filter: blur(8px);
+  border-color: rgba(66, 201, 255, 0.36);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-theme="vortice"] .orbit-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 190, 66, 0.16), 0 0 36px -10px rgba(66, 201, 255, 0.5);
+}
+
+[data-theme="vortice"] button.bg-accent,
+[data-theme="vortice"] a.bg-accent,
+[data-theme="vortice"] .orbit-category-filter .bg-accent {
+  color: #080d1a !important;
+  font-weight: 700;
+  box-shadow: 0 0 22px -6px rgba(255, 190, 66, 0.65);
+}
+
+[data-theme="vortice"] a.bg-card {
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+[data-theme="vortice"] a.bg-card:hover {
+  border-color: rgba(255, 190, 66, 0.6);
+  transform: translateY(-2px);
+}
+
+[data-theme="vortice"] .modal-backdrop {
+  background: rgba(4, 7, 16, 0.78);
+}
+
+[data-theme="vortice"] .modal-backdrop > .bg-card {
+  border-color: rgba(66, 201, 255, 0.38);
+  box-shadow: 0 42px 96px -26px #000, 0 0 65px -24px rgba(255, 190, 66, 0.25);
+}
+
+/* Layout Espiral — medalhão circular com espiral áurea girando no hover. */
+.espiral-disc {
+  --vp-cyan: var(--vortice-cyan, #42c9ff);
+  --vp-gold: var(--accent);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 54% 46%, color-mix(in srgb, var(--vp-gold) 22%, transparent), rgba(8, 16, 34, 0.92) 66%);
+  box-shadow:
+    inset 0 0 16px color-mix(in srgb, var(--vp-cyan) 22%, transparent),
+    0 12px 24px -12px #000;
+  cursor: pointer;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+}
+
+@media (min-width: 640px) {
+  .espiral-disc { width: 94px; height: 94px; }
+}
+
+.espiral-site:hover .espiral-disc,
+.espiral-disc:focus-visible {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 0 22px color-mix(in srgb, var(--vp-gold) 36%, transparent),
+    0 16px 28px -12px #000,
+    0 0 24px -6px color-mix(in srgb, var(--vp-cyan) 55%, transparent);
+}
+
+.espiral-disc:focus-visible {
+  outline: 1px solid var(--vp-gold);
+  outline-offset: 4px;
+}
+
+.espiral-svg {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  fill: none;
+  pointer-events: none;
+  transform: rotate(var(--espiral-start, 0deg));
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.espiral-site:hover .espiral-svg {
+  transform: rotate(calc(var(--espiral-start, 0deg) + 120deg));
+}
+
+.espiral-ring-cyan {
+  stroke: var(--vp-cyan);
+  stroke-width: 1.2;
+  stroke-dasharray: 42 16 10 12;
+  opacity: 0.65;
+}
+
+.espiral-ring-gold {
+  stroke: var(--vp-gold);
+  stroke-width: 1;
+  stroke-dasharray: 28 14;
+  opacity: 0.55;
+}
+
+.espiral-curve {
+  stroke: var(--vp-gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.espiral-core {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: rgba(246, 250, 255, 0.94);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--vp-gold) 55%, transparent);
+}
+
+.espiral-core img {
+  width: 1.3rem;
+  height: 1.3rem;
+  object-fit: contain;
+}
+
+.espiral-core > span {
+  color: #0b1630;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.espiral-name {
+  max-width: 6.8rem;
+  margin-top: 0.7rem;
+  overflow: hidden;
+  color: var(--muted);
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.espiral-site:hover .espiral-name {
+  color: var(--text);
+}
+/* @@vortice END */
+
+/* @@monolito START */
+/* 1345430 — Monólito: placas de vidro arquitetônicas 1px sobre nuvens opalescentes. */
+
+[data-theme="monolito"] body {
+  background-color: var(--bg);
+}
+
+[data-theme="monolito"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="monolito"] ::selection {
+  background: rgba(201, 143, 255, 0.36);
+  color: #fff;
+}
+
+[data-theme="monolito"] {
+  scrollbar-color: rgba(201, 143, 255, 0.36) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="monolito"] .theme-masthead {
+  border-bottom: 1px solid rgba(220, 202, 255, 0.24);
+  font-size: 0.66rem;
+  letter-spacing: 0.26em;
+}
+
+[data-theme="monolito"] .theme-masthead strong {
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: 0.52em;
+  text-indent: 0.52em;
+  color: #f8f4ff;
+}
+
+[data-theme="monolito"] .orbit-clock > div:first-child {
+  font-weight: 200;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 0 36px rgba(201, 143, 255, 0.38);
+}
+
+[data-theme="monolito"] .orbit-clock > div:first-child > span:first-child {
+  color: var(--mono-gold);
+  opacity: 1;
+}
+
+[data-theme="monolito"] .orbit-clock > div:last-child {
+  color: #d6c8eb;
+  font-size: 0.82rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+[data-theme="monolito"] .rounded-md,
+[data-theme="monolito"] .rounded-lg,
+[data-theme="monolito"] .rounded-xl,
+[data-theme="monolito"] .rounded-2xl {
+  border-radius: 3px;
+}
+
+[data-theme="monolito"] .bg-card {
+  border-color: rgba(235, 224, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 38px -22px #000;
+}
+
+[data-theme="monolito"] .orbit-search input {
+  border-radius: 3px;
+  background: rgba(18, 13, 32, 0.72);
+  backdrop-filter: blur(10px);
+  border-color: rgba(235, 224, 255, 0.28);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-theme="monolito"] .orbit-search input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 1px rgba(201, 143, 255, 0.45), 0 0 34px -10px rgba(201, 143, 255, 0.48);
+}
+
+[data-theme="monolito"] .orbit-category-filter .rounded-full {
+  border-radius: 3px;
+}
+
+[data-theme="monolito"] button.bg-accent,
+[data-theme="monolito"] a.bg-accent,
+[data-theme="monolito"] .orbit-category-filter .bg-accent {
+  background: linear-gradient(120deg, var(--accent), var(--mono-peach));
+  color: #0e071a !important;
+  font-weight: 700;
+}
+
+[data-theme="monolito"] a.bg-card {
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+[data-theme="monolito"] a.bg-card:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+  transform: translateY(-2px);
+}
+
+[data-theme="monolito"] .modal-backdrop {
+  background: rgba(8, 5, 16, 0.74);
+}
+
+[data-theme="monolito"] .modal-backdrop > .bg-card {
+  border-color: rgba(235, 224, 255, 0.34);
+  box-shadow: 6px 6px 0 -1px rgba(201, 143, 255, 0.14), 0 42px 96px -26px #000;
+}
+
+/* Layout Lâmina — duas placas de vidro 1px deslocadas que se alinham no hover. */
+.lamina-stack {
+  --lm-tint: var(--lamina-tint, #a363ff);
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.12;
+  cursor: pointer;
+}
+
+.lamina-stack:focus-visible {
+  outline: 1px solid var(--lm-tint);
+  outline-offset: 4px;
+}
+
+/* Placa fantasma deslocada atrás da lâmina principal. */
+.lamina-ghost {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--lm-tint) 58%, transparent);
+  border-radius: 2px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--lm-tint) 16%, transparent), transparent 72%);
+  transform: translate(var(--lamina-dx, 5px), 5px);
+  pointer-events: none;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease;
+}
+
+.lamina-site:hover .lamina-ghost,
+.lamina-stack:focus-visible .lamina-ghost {
+  transform: translate(0, 0);
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+.lamina-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 0.7rem 0.45rem 0.55rem;
+  border: 1px solid rgba(242, 234, 255, 0.32);
+  border-radius: 2px;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.08), rgba(16, 12, 28, 0.88) 46%, rgba(12, 9, 24, 0.94) 100%);
+  color: #f5f1ff;
+  overflow: hidden;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.lamina-site:hover .lamina-pane,
+.lamina-stack:focus-visible .lamina-pane {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 14px 28px -16px #000, 0 0 24px -8px color-mix(in srgb, var(--lm-tint) 52%, transparent);
+}
+
+/* Reflexo fino no topo da placa de vidro. */
+.lamina-glint {
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  pointer-events: none;
+  transform: translateX(0);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lamina-site:hover .lamina-glint {
+  transform: translateX(380%);
+}
+
+.lamina-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  margin-top: 0.2rem;
+  border-radius: 4px;
+  background: rgba(250, 248, 255, 0.94);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--lm-tint) 42%, transparent);
+}
+
+.lamina-icon img {
+  width: 1.35rem;
+  height: 1.35rem;
+  object-fit: contain;
+}
+
+.lamina-icon > span {
+  color: #160c28;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.lamina-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  gap: 0.1rem;
+}
+
+.lamina-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lamina-host {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--lm-tint) 75%, #d6cbe8);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* @@monolito END */

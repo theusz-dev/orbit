@@ -13,6 +13,18 @@ export const cardLayoutIds = [
   'adesivo',
   'tanzaku',
   'vinil',
+  'reticula',
+  'estilhaco',
+  'basalto',
+  'nucleo',
+  'espiral',
+  'lamina',
+  'orbe',
+  'codice',
+  'abissal',
+  'nautica',
+  'obelisco',
+  'jade',
 ]
 
 export function resolveCardLayout(layout) {
