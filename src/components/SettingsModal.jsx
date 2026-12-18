@@ -78,10 +78,10 @@ const cardLayouts = [
   { id: 'estilhaco', label: 'Estilhaço', Icon: Sparkle, desc: 'Fragmentos prismáticos' },
   { id: 'espiral', label: 'Espiral', Icon: Aperture, desc: 'Arcos áureos' },
   { id: 'lamina', label: 'Lâmina', Icon: SquareStack, desc: 'Placas de vidro' },
-  { id: 'codice', label: 'Códice', Icon: Landmark, desc: 'Lâminas de Da Vinci' },
-  { id: 'abissal', label: 'Abissal', Icon: Droplets, desc: 'Janelas abissais' },
+  { id: 'codice', label: 'Códice', Icon: Landmark, desc: 'Arcos do Duomo' },
+  { id: 'abissal', label: 'Abissal', Icon: Droplets, desc: 'Íris óptica abissal' },
   { id: 'obelisco', label: 'Obelisco', Icon: Pyramid, desc: 'Estelas verticais' },
-  { id: 'jade', label: 'Jade', Icon: Gem, desc: 'Facetas de esmeralda' },
+  { id: 'jade', label: 'Jade', Icon: Gem, desc: 'Cristais lapidados' },
 ]
 
 // Estado selecionado dos cartões de opção — o fundo translúcido vem de

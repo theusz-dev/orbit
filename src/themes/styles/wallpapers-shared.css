@@ -51,8 +51,7 @@
    clip-path recorta outline no próprio elemento, então o
    indicador aparece no wrapper pai sem recorte via :has().
    ========================================================= */
-.estilhaco-site:has(.estilhaco-frame:focus-visible),
-.jade-site:has(.jade-frame:focus-visible) {
+.estilhaco-site:has(.estilhaco-frame:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: 6px;

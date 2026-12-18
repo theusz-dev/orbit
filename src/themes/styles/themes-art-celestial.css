@@ -158,124 +158,220 @@
   box-shadow: 0 0 0 4px #e6dcc6, 0 0 0 5px rgba(181, 134, 46, 0.55), 0 36px 80px -26px rgba(24, 16, 10, 0.55);
 }
 
-/* Layout Códice — lâmina de pergaminho com geometria vitruviana e algarismo romano. */
-.codice-plate {
+/* Layout Códice — nicho arquitetônico florentino em arco de cúpula (Duomo),
+   pedra-chave em terracota com algarismo romano, nervuras em pena sépia, halo
+   dourado e plinto esculpido na base. */
+.codice-arch {
   --cd-gold: var(--rina-gold, #b5862e);
   --cd-terra: var(--rina-terracotta, #9c4122);
+  --cd-ink: var(--rina-ink, #231b14);
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  aspect-ratio: 1 / 1.12;
+  aspect-ratio: 1 / 1.24;
   overflow: hidden;
-  padding: 0.45rem 0.5rem 0.58rem;
-  border: 1px solid rgba(56, 42, 30, 0.45);
-  border-radius: 2px;
+  padding: 0.42rem 0 0;
+  border: 1.5px solid rgba(56, 42, 30, 0.48);
+  border-radius: 64px 64px 4px 4px;
   background:
-    linear-gradient(155deg, #f7f1e3 0%, #ede3ce 62%, #e3d5ba 100%);
+    radial-gradient(ellipse 90% 58% at 50% 34%, #fcf8ee 0%, #efe4cd 58%, #e0d0b2 100%);
   box-shadow:
-    inset 0 0 0 3px #f4ede0,
-    inset 0 0 0 4px rgba(56, 42, 30, 0.24),
-    0 6px 14px -10px rgba(35, 27, 20, 0.45);
-  color: #231b14;
+    inset 0 0 0 3px #f6efe0,
+    inset 0 0 0 4px rgba(181, 134, 46, 0.34),
+    0 10px 22px -14px rgba(35, 27, 20, 0.52);
+  color: var(--cd-ink);
   cursor: pointer;
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 240ms ease;
 }
 
-.codice-site:hover .codice-plate,
-.codice-plate:focus-visible {
-  transform: translateY(-3px);
+.codice-site:hover .codice-arch,
+.codice-arch:focus-visible {
+  transform: translateY(-4px);
   border-color: var(--cd-terra);
   box-shadow:
-    inset 0 0 0 3px #f7f1e3,
-    inset 0 0 0 4px color-mix(in srgb, var(--cd-gold) 70%, transparent),
-    0 14px 22px -14px rgba(35, 27, 20, 0.5);
+    inset 0 0 0 3px #faf4e6,
+    inset 0 0 0 4.5px color-mix(in srgb, var(--cd-gold) 85%, transparent),
+    0 18px 28px -14px rgba(35, 27, 20, 0.55);
 }
 
-.codice-plate:focus-visible {
-  outline: 1px solid var(--cd-terra);
+.codice-arch:focus-visible {
+  outline: 2px solid var(--cd-terra);
   outline-offset: 3px;
 }
 
-.codice-geo {
+/* Pedra-chave no ápice do arco com o algarismo romano gravado. */
+.codice-keystone {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.55rem;
+  padding: 0.08rem 0.36rem;
+  border: 1px solid color-mix(in srgb, var(--cd-gold) 75%, #5c3c14);
+  border-radius: 2px 2px 6px 6px;
+  background: var(--cd-terra);
+  color: #f8f1e2;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  box-shadow: 0 2px 6px rgba(35, 27, 20, 0.25);
+  transition: transform 220ms ease, background-color 220ms ease;
+}
+
+.codice-site:hover .codice-keystone {
+  background: color-mix(in srgb, var(--cd-terra) 75%, var(--cd-gold));
+  transform: scale(1.06);
+}
+
+/* Cúpula em pena sépia: nervuras do Duomo e círculo áureo. */
+.codice-dome {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: rgba(56, 42, 30, 0.14);
-  stroke-width: 0.9;
   pointer-events: none;
+}
+
+.codice-arch-line {
+  stroke: rgba(56, 42, 30, 0.24);
+  stroke-width: 1.1;
+}
+
+.codice-rib {
+  stroke: rgba(56, 42, 30, 0.16);
+  stroke-width: 0.85;
   transition: stroke 240ms ease;
 }
 
-.codice-site:hover .codice-geo {
-  stroke: color-mix(in srgb, var(--cd-gold) 52%, transparent);
+.codice-nimbus {
+  stroke: color-mix(in srgb, var(--cd-gold) 45%, transparent);
+  stroke-width: 1;
+  transition: stroke 240ms ease;
 }
 
-.codice-head {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.1rem 0.15rem 0;
+.codice-nimbus-outer {
+  stroke: rgba(56, 42, 30, 0.18);
+  stroke-width: 0.8;
+  stroke-dasharray: 2.5 3.5;
 }
 
-.codice-num {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--cd-terra);
+.codice-site:hover .codice-rib {
+  stroke: color-mix(in srgb, var(--cd-terra) 42%, transparent);
 }
 
-.codice-rosette {
-  width: 8px;
-  height: 8px;
-  border: 1px solid color-mix(in srgb, var(--cd-gold) 85%, #5c4218);
-  transform: rotate(45deg);
-  background: color-mix(in srgb, var(--cd-terra) 22%, transparent);
+.codice-site:hover .codice-nimbus {
+  stroke: var(--cd-gold);
+}
+
+/* Auréola dourada renascentista atrás do ícone — desperta no hover. */
+.codice-aureole {
+  position: absolute;
+  top: 41%;
+  left: 50%;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.84);
+  opacity: 0.32;
+  background:
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--cd-gold) 42%, transparent) 0 6deg, transparent 6deg 20deg),
+    radial-gradient(circle, color-mix(in srgb, var(--cd-gold) 36%, transparent) 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+}
+
+.codice-site:hover .codice-aureole {
+  opacity: 0.92;
+  transform: translate(-50%, -50%) scale(1.1) rotate(18deg);
 }
 
 .codice-icon {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   place-items: center;
-  width: 2.35rem;
-  height: 2.35rem;
+  width: 2.55rem;
+  height: 2.55rem;
   border-radius: 50%;
-  border: 1px solid rgba(56, 42, 30, 0.32);
-  background: #fbf8f0;
-  box-shadow: 0 2px 6px rgba(35, 27, 20, 0.12);
+  border: 1.5px solid color-mix(in srgb, var(--cd-gold) 72%, #5c4218);
+  background: radial-gradient(circle at 32% 28%, #ffffff, #f6efe0 76%);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.75),
+    0 4px 10px rgba(35, 27, 20, 0.18);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.codice-site:hover .codice-icon {
+  transform: scale(1.06);
 }
 
 .codice-icon img {
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 1.35rem;
+  height: 1.35rem;
   object-fit: contain;
 }
 
 .codice-icon > span {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--cd-terra);
 }
 
-.codice-name {
+/* Plinto de terracota e mármore na base do arco. */
+.codice-plinth {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08rem;
+  padding: 0.42rem 0.45rem 0.46rem;
+  border-top: 2px solid var(--cd-terra);
+  background: linear-gradient(180deg, #e5dac3 0%, #d8cab0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.6);
+}
+
+.codice-frieze {
+  position: absolute;
+  top: 2px;
+  right: 12%;
+  left: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cd-gold), transparent);
+}
+
+.codice-name {
   max-width: 100%;
   overflow: hidden;
+  color: var(--cd-ink);
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 0.63rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.codice-host {
+  max-width: 100%;
+  overflow: hidden;
+  color: #5e5040;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.05;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -380,144 +476,205 @@
   box-shadow: 0 42px 96px -26px #000, 0 0 70px -28px rgba(41, 204, 255, 0.32);
 }
 
-/* Layout Abissal — portal azul-prússia translúcido com estrela bioluminescente. */
-.abissal-portal {
-  --ab-spark: #29ccff;
+/* Layout Abissal — íris óptica abissal em squircle com 4 lâminas curvas
+   sobrepostas de vidro azul-noite que se abrem em espiral no hover, revelando
+   a luz bioluminescente e o núcleo estelar ao redor do ícone. */
+.abissal-aperture {
+  --ab-glow: #29ccff;
+  --ab-mid: var(--abismo-cobalt, #0d4d91);
   --ab-core: var(--abismo-core, #ccf5ff);
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
   overflow: hidden;
-  padding: 0.72rem 0.45rem 0.58rem;
-  border: 1px solid rgba(41, 204, 255, 0.28);
-  border-radius: 20px 20px 10px 10px;
-  background:
-    radial-gradient(ellipse 85% 65% at 65% 24%, rgba(16, 106, 194, 0.36), transparent 68%),
-    linear-gradient(175deg, rgba(6, 20, 42, 0.92) 0%, rgba(2, 9, 20, 0.96) 100%);
-  box-shadow: inset 0 1px 0 rgba(204, 245, 255, 0.16), 0 12px 24px -14px #000;
-  color: #e6f3ff;
-  cursor: pointer;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease;
-}
-
-.abissal-portal[data-teal="true"] {
-  --ab-spark: var(--abismo-teal, #1ad9cc);
-}
-
-.abissal-site:hover .abissal-portal,
-.abissal-portal:focus-visible {
-  transform: translateY(-4px);
-  border-color: var(--ab-spark);
+  border: 1px solid color-mix(in srgb, var(--ab-glow) 30%, transparent);
+  border-radius: 24px;
+  background: #020813;
   box-shadow:
-    inset 0 1px 0 rgba(204, 245, 255, 0.35),
-    0 16px 30px -14px #000,
-    0 0 28px -8px color-mix(in srgb, var(--ab-spark) 60%, transparent);
+    inset 0 0 0 1px rgba(204, 245, 255, 0.08),
+    0 14px 26px -14px #000;
+  cursor: pointer;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, box-shadow 280ms ease;
 }
 
-.abissal-portal:focus-visible {
-  outline: 1px solid var(--ab-spark);
-  outline-offset: 3px;
+@media (min-width: 640px) {
+  .abissal-aperture {
+    width: 94px;
+    height: 94px;
+    border-radius: 26px;
+  }
 }
 
-/* Véu bioluminescente que desliza sobre o portal no hover. */
-.abissal-veil {
+.abissal-aperture[data-tone="teal"] {
+  --ab-glow: var(--abismo-teal, #1ad9cc);
+  --ab-mid: #0a5e6b;
+}
+
+.abissal-aperture[data-tone="cobalt"] {
+  --ab-glow: #5ca8ff;
+  --ab-mid: #12438f;
+}
+
+.abissal-site:hover .abissal-aperture,
+.abissal-aperture:focus-visible {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--ab-glow) 85%, #ffffff);
+  box-shadow:
+    inset 0 0 22px -6px color-mix(in srgb, var(--ab-glow) 45%, transparent),
+    0 18px 32px -14px #000,
+    0 0 30px -8px color-mix(in srgb, var(--ab-glow) 62%, transparent);
+}
+
+.abissal-aperture:focus-visible {
+  outline: 2px solid var(--ab-core);
+  outline-offset: 4px;
+}
+
+/* Profundidade luminosa revelada quando a íris abre. */
+.abissal-abyss {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle at var(--star-x, 50%) var(--star-y, 24%), color-mix(in srgb, var(--ab-spark) 42%, transparent), transparent 62%);
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ab-core) 62%, transparent) 0%, color-mix(in srgb, var(--ab-glow) 42%, transparent) 36%, color-mix(in srgb, var(--ab-mid) 58%, transparent) 68%, #020813 100%);
+  opacity: 0.62;
+  transform: scale(0.84);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+}
+
+.abissal-site:hover .abissal-abyss {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+/* Anel de onda bioluminescente que se expande a partir do centro no hover. */
+.abissal-ripple {
+  position: absolute;
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--ab-core) 75%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.55);
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+}
+
+.abissal-site:hover .abissal-ripple {
+  opacity: 0.72;
+  transform: scale(1.18);
+}
+
+/* Obturador de 4 lâminas curvas em SVG: abre radialmente em espiral no hover. */
+.abissal-iris {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: rotate(var(--iris-offset, 0deg));
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.abissal-site:hover .abissal-iris {
+  transform: rotate(calc(var(--iris-offset, 0deg) + 22deg));
+}
+
+.abissal-blade {
+  transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.abissal-site:hover .abissal-blade {
+  transform: translate(12px, -12px);
+}
+
+.abissal-blade-fill {
+  fill: rgba(3, 13, 30, 0.88);
+  transition: fill 320ms ease;
+}
+
+.abissal-site:hover .abissal-blade-fill {
+  fill: rgba(4, 18, 42, 0.76);
+}
+
+.abissal-blade-edge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ab-glow) 62%, transparent);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  transition: stroke 300ms ease;
+}
+
+.abissal-site:hover .abissal-blade-edge {
+  stroke: var(--ab-core);
+}
+
+/* Névoa luminosa suave por trás do ícone — mantém ícones escuros legíveis sem disco branco duro. */
+.abissal-core {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(226, 247, 255, 0.9) 0%, rgba(164, 232, 255, 0.56) 48%, transparent 74%);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.abissal-site:hover .abissal-core {
+  transform: scale(1.1);
+}
+
+.abissal-core img {
+  width: 1.45rem;
+  height: 1.45rem;
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px rgba(4, 18, 38, 0.35));
+}
+
+.abissal-core > span {
+  color: #03152a;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Quatro micro-pontos cardinais sutis na borda interna do visor. */
+.abissal-ticks {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--ab-core) 65%, transparent) 1px, transparent 1.5px) 50% 0 / 4px 4px no-repeat,
+    radial-gradient(circle, color-mix(in srgb, var(--ab-core) 65%, transparent) 1px, transparent 1.5px) 50% 100% / 4px 4px no-repeat,
+    radial-gradient(circle, color-mix(in srgb, var(--ab-core) 65%, transparent) 1px, transparent 1.5px) 0 50% / 4px 4px no-repeat,
+    radial-gradient(circle, color-mix(in srgb, var(--ab-core) 65%, transparent) 1px, transparent 1.5px) 100% 50% / 4px 4px no-repeat;
   opacity: 0.45;
   transition: opacity 260ms ease;
 }
 
-.abissal-site:hover .abissal-veil {
+.abissal-site:hover .abissal-ticks {
   opacity: 0.95;
-}
-
-/* Estrela bioluminescente que se abre em cruz de 4 pontas no hover. */
-.abissal-spark {
-  position: absolute;
-  top: var(--star-y, 22%);
-  left: var(--star-x, 55%);
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--ab-core);
-  box-shadow: 0 0 8px var(--ab-spark), 0 0 16px var(--ab-spark);
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-}
-
-.abissal-spark::before,
-.abissal-spark::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  background: var(--ab-core);
-  opacity: 0.45;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
-}
-
-.abissal-spark::before {
-  width: 24px;
-  height: 1px;
-  transform: translate(-50%, -50%) scaleX(0.35);
-}
-
-.abissal-spark::after {
-  width: 1px;
-  height: 24px;
-  transform: translate(-50%, -50%) scaleY(0.35);
-}
-
-.abissal-site:hover .abissal-spark::before {
-  opacity: 0.95;
-  transform: translate(-50%, -50%) scaleX(1.25);
-}
-
-.abissal-site:hover .abissal-spark::after {
-  opacity: 0.95;
-  transform: translate(-50%, -50%) scaleY(1.25);
-}
-
-.abissal-icon {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  margin-top: 0.25rem;
-  border-radius: 12px;
-  background: rgba(238, 249, 255, 0.94);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--ab-spark) 45%, transparent);
-}
-
-.abissal-icon img {
-  width: 1.35rem;
-  height: 1.35rem;
-  object-fit: contain;
-}
-
-.abissal-icon > span {
-  color: #051c36;
-  font-size: 0.95rem;
-  font-weight: 700;
 }
 
 .abissal-name {
-  position: relative;
-  z-index: 1;
-  max-width: 100%;
+  max-width: 7rem;
+  margin-top: 0.62rem;
   overflow: hidden;
-  font-size: 0.74rem;
+  color: var(--muted);
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.02em;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.abissal-site:hover .abissal-name {
+  color: var(--text);
 }
 /* @@abismo END */
 
@@ -849,70 +1006,190 @@
   box-shadow: 0 42px 96px -26px #000, 0 0 70px -28px rgba(58, 230, 168, 0.34);
 }
 
-/* Layout Jade — gema octogonal lapidada com reflexo especular diagonal. */
-.jade-frame {
+/* Layout Jade — prisma cristalino hexagonal pontiagudo levitando com facetas
+   de gema lapidada (coroa, mesa e pavilhão), micro-fragmentos orbitais e rótulo
+   limpo abaixo da ponta inferior. */
+.jade-stage {
   --jd-aqua: var(--jade-aqua, #6ef7df);
   --jd-vir: var(--jade-viridian, #178a57);
-  --clip: polygon(11% 0, 89% 0, 100% 11%, 100% 89%, 89% 100%, 11% 100%, 0 89%, 0 11%);
+  --jd-bright: #3ae6a8;
+  position: relative;
+  display: block;
+  width: 84px;
+  height: 104px;
+  border-radius: 14px;
+  cursor: pointer;
+  transform: rotate(var(--jade-tilt, 0deg));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease;
+}
+
+@media (min-width: 640px) {
+  .jade-stage {
+    width: 92px;
+    height: 114px;
+  }
+}
+
+.jade-stage[data-variant="1"] {
+  --jd-bright: #6ef7df;
+  --jd-vir: #128576;
+}
+
+.jade-stage[data-variant="2"] {
+  --jd-bright: #2fd68a;
+  --jd-vir: #0d6e43;
+}
+
+.jade-site:hover .jade-stage,
+.jade-stage:focus-visible {
+  transform: translateY(-6px) rotate(0deg);
+  filter: drop-shadow(0 14px 22px rgba(58, 230, 168, 0.42));
+}
+
+.jade-stage:focus-visible {
+  outline: 2px solid var(--jd-aqua);
+  outline-offset: 5px;
+}
+
+/* Micro-fragmentos de cristal ao redor do prisma (fora do clip-path). */
+.jade-shard {
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--jd-aqua), var(--jd-vir));
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  opacity: 0.72;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+}
+
+.jade-shard--tl {
+  top: 10px;
+  left: 2px;
+  width: 8px;
+  height: 12px;
+  transform: rotate(-18deg);
+}
+
+.jade-shard--tr {
+  top: 22px;
+  right: 0;
+  width: 6px;
+  height: 9px;
+  opacity: 0.55;
+  transform: rotate(22deg);
+}
+
+.jade-shard--br {
+  right: 2px;
+  bottom: 10px;
+  width: 9px;
+  height: 13px;
+  transform: rotate(14deg);
+}
+
+.jade-site:hover .jade-shard--tl {
+  opacity: 1;
+  transform: translate(-5px, -5px) rotate(-32deg) scale(1.18);
+}
+
+.jade-site:hover .jade-shard--tr {
+  opacity: 0.95;
+  transform: translate(5px, -4px) rotate(38deg) scale(1.2);
+}
+
+.jade-site:hover .jade-shard--br {
+  opacity: 1;
+  transform: translate(5px, 5px) rotate(28deg) scale(1.18);
+}
+
+/* Prisma hexagonal pontiagudo: moldura de luz + miolo esmeralda lapidado. */
+.jade-prism {
+  --prism-clip: polygon(50% 0%, 96% 21%, 96% 79%, 50% 100%, 4% 79%, 4% 21%);
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  padding: 1.5px;
-  clip-path: var(--clip);
-  background: linear-gradient(var(--jade-angle, 135deg), var(--jd-aqua), var(--jd-vir) 48%, rgba(58, 230, 168, 0.32) 100%);
-  cursor: pointer;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease;
+  height: 100%;
+  padding: 1.8px;
+  clip-path: var(--prism-clip);
+  background: linear-gradient(155deg, #c6fff2 0%, var(--jd-aqua) 28%, var(--jd-vir) 68%, rgba(58, 230, 168, 0.45) 100%);
 }
 
-.jade-site:hover .jade-frame,
-.jade-frame:focus-visible {
-  transform: translateY(-4px);
-  filter: drop-shadow(0 10px 18px rgba(58, 230, 168, 0.34));
-}
-
-.jade-frame:focus-visible {
-  outline: none;
-}
-
-.jade-gem {
+.jade-body {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
-  padding: 0.72rem 0.35rem 0.62rem;
-  clip-path: var(--clip);
+  clip-path: var(--prism-clip);
   background:
-    radial-gradient(circle at 50% 42%, rgba(110, 247, 223, 0.28), rgba(23, 138, 87, 0.24) 45%, rgba(6, 20, 13, 0.96) 88%);
-  color: #e8faf2;
+    radial-gradient(ellipse 74% 58% at 50% 48%, color-mix(in srgb, var(--jd-bright) 42%, transparent), rgba(11, 56, 36, 0.86) 56%, rgba(4, 17, 11, 0.98) 100%);
   overflow: hidden;
 }
 
-/* Facetas cristalinas internas em dois ângulos. */
-.jade-facets {
+/* Planos de lapidação da gema em SVG. */
+.jade-cut {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  background:
-    linear-gradient(var(--jade-angle, 135deg), rgba(110, 247, 223, 0.14) 0 44%, transparent 44.5% 100%),
-    linear-gradient(225deg, rgba(255, 255, 255, 0.07) 0 36%, transparent 36.5% 100%);
 }
 
-/* Brilho especular que varre a lapidação no hover. */
-.jade-sheen {
+.jade-facet-light {
+  fill: rgba(170, 255, 236, 0.16);
+  transition: fill 260ms ease;
+}
+
+.jade-facet-mid {
+  fill: rgba(58, 230, 168, 0.09);
+}
+
+.jade-facet-deep {
+  fill: rgba(2, 14, 9, 0.42);
+}
+
+.jade-edges {
+  fill: none;
+  stroke: rgba(176, 255, 238, 0.34);
+  stroke-width: 0.8;
+  transition: stroke 260ms ease;
+}
+
+.jade-site:hover .jade-facet-light {
+  fill: rgba(190, 255, 242, 0.28);
+}
+
+.jade-site:hover .jade-edges {
+  stroke: rgba(206, 255, 245, 0.72);
+}
+
+/* Coração água-marinha brilhando no centro do cristal. */
+.jade-heart {
   position: absolute;
-  inset: -20%;
-  width: 44%;
+  width: 58%;
+  height: 46%;
+  border-radius: 50%;
   pointer-events: none;
-  background: linear-gradient(105deg, transparent, rgba(205, 255, 242, 0.24), transparent);
-  transform: translateX(-160%);
+  background: radial-gradient(circle, rgba(168, 255, 238, 0.56), color-mix(in srgb, var(--jd-bright) 24%, transparent) 55%, transparent 76%);
+  transform: scale(0.9);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+}
+
+.jade-site:hover .jade-heart {
+  transform: scale(1.22);
+}
+
+/* Flash de refração diagonal que varre o cristal no hover. */
+.jade-glint {
+  position: absolute;
+  inset: -25%;
+  width: 42%;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent, rgba(224, 255, 248, 0.34), transparent);
+  transform: translateX(-180%);
   transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.jade-site:hover .jade-sheen {
-  transform: translateX(320%);
+.jade-site:hover .jade-glint {
+  transform: translateX(340%);
 }
 
 .jade-icon {
@@ -920,12 +1197,16 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 2.35rem;
-  height: 2.35rem;
-  margin-top: 0.12rem;
-  border-radius: 9px;
-  background: rgba(240, 253, 247, 0.94);
-  box-shadow: 0 0 18px rgba(58, 230, 168, 0.45);
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: rgba(242, 254, 249, 0.95);
+  box-shadow: 0 0 18px rgba(110, 247, 223, 0.55);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jade-site:hover .jade-icon {
+  transform: scale(1.07);
 }
 
 .jade-icon img {
@@ -941,14 +1222,20 @@
 }
 
 .jade-name {
-  position: relative;
-  z-index: 1;
-  max-width: 94%;
+  max-width: 7.4rem;
+  margin-top: 0.52rem;
   overflow: hidden;
-  font-size: 0.7rem;
+  color: var(--muted);
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.jade-site:hover .jade-name {
+  color: var(--text);
 }
 /* @@esmeralda END */

@@ -31,10 +31,10 @@ const GRID_CLASSES = {
   estilhaco: 'grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-3.5 sm:gap-4 py-4',
   espiral: 'grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-x-4 gap-y-8 justify-items-center py-4',
   lamina: 'grid grid-cols-[repeat(auto-fill,minmax(102px,1fr))] gap-4 sm:gap-5 py-4',
-  codice: 'grid grid-cols-[repeat(auto-fill,minmax(106px,1fr))] gap-3.5 sm:gap-4 py-4',
-  abissal: 'grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-3.5 sm:gap-4 py-4',
+  codice: 'grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-4 sm:gap-5 py-4',
+  abissal: 'grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-x-4 gap-y-8 justify-items-center py-4',
   obelisco: 'grid grid-cols-[repeat(auto-fill,minmax(96px,112px))] justify-center gap-3.5 sm:gap-4 py-4',
-  jade: 'grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-3.5 sm:gap-4 py-4',
+  jade: 'grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-x-4 gap-y-7 justify-items-center py-4',
   space: SPACED_GRID_CLASS,
   'quantum-spin': SPACED_GRID_CLASS,
   cyber: SPACED_GRID_CLASS,
@@ -51,10 +51,10 @@ const KBD_CLASSES = {
   tanzaku: 'top-1 left-1',
   estilhaco: 'top-2 left-2',
   lamina: 'top-1.5 left-1.5',
-  codice: 'bottom-1.5 left-1.5',
-  abissal: 'top-2 left-2',
+  codice: 'top-1 left-1',
+  abissal: 'top-0 left-1/2 -translate-x-[calc(50%+30px)]',
   obelisco: 'top-2 left-2',
-  jade: 'top-2 left-2',
+  jade: 'top-0 left-1/2 -translate-x-[calc(50%+30px)]',
 }
 
 // Constante de módulo em vez de `[]` inline: um array novo a cada render faria
