@@ -12,6 +12,13 @@ export const cardLayoutIds = [
   'tanzaku',
   'exsicata',
   'dunas',
+  'estilhaco',
+  'espiral',
+  'lamina',
+  'codice',
+  'abissal',
+  'obelisco',
+  'jade',
 ]
 
 export function resolveCardLayout(layout) {

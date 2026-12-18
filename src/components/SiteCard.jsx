@@ -11,6 +11,13 @@ import SiteCardBerserk from './SiteCardBerserk'
 import SiteCardTanzaku from './SiteCardTanzaku'
 import SiteCardExsicata from './SiteCardExsicata'
 import SiteCardDunas from './SiteCardDunas'
+import SiteCardEstilhaco from './SiteCardEstilhaco'
+import SiteCardEspiral from './SiteCardEspiral'
+import SiteCardLamina from './SiteCardLamina'
+import SiteCardCodice from './SiteCardCodice'
+import SiteCardAbissal from './SiteCardAbissal'
+import SiteCardObelisco from './SiteCardObelisco'
+import SiteCardJade from './SiteCardJade'
 
 // id do layout (utils/cardLayout.js) -> componente. Id desconhecido cai no Clássico.
 const LAYOUT_COMPONENTS = {
@@ -23,6 +30,13 @@ const LAYOUT_COMPONENTS = {
   tanzaku: SiteCardTanzaku,
   exsicata: SiteCardExsicata,
   dunas: SiteCardDunas,
+  estilhaco: SiteCardEstilhaco,
+  espiral: SiteCardEspiral,
+  lamina: SiteCardLamina,
+  codice: SiteCardCodice,
+  abissal: SiteCardAbissal,
+  obelisco: SiteCardObelisco,
+  jade: SiteCardJade,
 }
 
 function SiteCard({ site }) {

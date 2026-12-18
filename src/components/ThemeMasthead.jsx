@@ -6,6 +6,13 @@ const MASTHEADS = {
   sumie: { label: 'Sumi-e', left: '墨絵', center: 'Sumi-e', right: '静' },
   herbario: { label: 'Herbário Orbit', left: 'Flora & Rede · Séc. XIX', center: 'Herbarium', right: 'Catálogo Geral' },
   horizonte: { label: 'Horizonte', left: 'Observatório · Breu', center: 'Horizonte', right: 'Carta Celeste' },
+  supernova: { label: 'Supernova', left: 'Espectro · 380–740nm', center: 'Supernova', right: 'Colapso radial' },
+  vortice: { label: 'Vórtice', left: 'φ · 1,61803', center: 'Vórtice', right: 'Espiral áurea' },
+  monolito: { label: 'Monólito', left: 'Plano · 01–04', center: 'Monólito', right: 'Refração astral' },
+  rinascimento: { label: 'Rinascimento', left: 'Firenze · MCDXC', center: 'Rinascimento', right: 'Ars · Scientia' },
+  abismo: { label: 'Abismo Azul', left: 'Setor · 08h 45m', center: 'Abismo Azul', right: 'Mar profundo' },
+  pilar: { label: 'Pilar Estelar', left: 'Ápice · Ciano', center: 'Pilar Estelar', right: 'Fissura rubra' },
+  esmeralda: { label: 'Nebulosa Jade', left: 'Emissão · O III', center: 'Nebulosa Jade', right: 'Nuvem viridiana' },
 }
 
 export default function ThemeMasthead() {

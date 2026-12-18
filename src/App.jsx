@@ -27,6 +27,7 @@ import HerbarioLeaves from './components/HerbarioLeaves'
 import ThemeMasthead from './components/ThemeMasthead'
 import HorizonteBackdrop from './components/HorizonteBackdrop'
 import Firmament from './components/Firmament'
+import WallpaperBackdrop from './components/WallpaperBackdrop'
 import BackupReminder from './components/BackupReminder'
 
 const SettingsModal = lazy(() => import('./components/SettingsModal'))
@@ -86,6 +87,7 @@ export default function App() {
       {theme === 'berserk' && <BerserkAsh />}
       {theme === 'herbario' && <HerbarioLeaves />}
       {theme === 'horizonte' && <HorizonteBackdrop />}
+      <WallpaperBackdrop />
 
       {/* Main content */}
       <div className="relative z-10">

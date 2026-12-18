@@ -2,10 +2,11 @@ import { useState, useRef, useEffect } from 'react'
 import {
   X, Palette, ChevronLeft, ChevronRight, Search, Newspaper, FolderOpen, Database,
   Plus, Trash2, Download, Upload, Check, AlertCircle, MessageSquare,
-  LayoutGrid, Waves, Atom, ListPlus, Gauge, Layers, LayoutDashboard, Cpu, BookOpen, ScanEye, Rocket, Swords, ScrollText, Leaf, MoonStar
+  LayoutGrid, Waves, Atom, ListPlus, Gauge, Layers, LayoutDashboard, Cpu, BookOpen, ScanEye, Rocket, Swords, ScrollText, Leaf, MoonStar,
+  Sparkle, Aperture, SquareStack, Landmark, Droplets, Pyramid, Gem
 } from 'lucide-react'
 import useStore, { searchProviders } from '../store/useStore'
-import { themeList, themeLayouts } from '../themes/themes'
+import { themes, themeList, themeLayouts } from '../themes/themes'
 import { motionModes } from '../utils/motion'
 import { normalizeHttpUrl } from '../utils/url'
 import { selectCategories } from '../utils/categories'
@@ -73,6 +74,13 @@ const cardLayouts = [
   { id: 'tanzaku', label: 'Tanzaku', Icon: ScrollText, desc: 'Tiras verticais' },
   { id: 'exsicata', label: 'Exsicata', Icon: Leaf, desc: 'Espécimes prensados' },
   { id: 'dunas', label: 'Dunas', Icon: MoonStar, desc: 'Placas astronômicas' },
+  { id: 'estilhaco', label: 'Estilhaço', Icon: Sparkle, desc: 'Fragmentos prismáticos' },
+  { id: 'espiral', label: 'Espiral', Icon: Aperture, desc: 'Arcos áureos' },
+  { id: 'lamina', label: 'Lâmina', Icon: SquareStack, desc: 'Placas de vidro' },
+  { id: 'codice', label: 'Códice', Icon: Landmark, desc: 'Arcos do Duomo' },
+  { id: 'abissal', label: 'Abissal', Icon: Droplets, desc: 'Íris óptica abissal' },
+  { id: 'obelisco', label: 'Obelisco', Icon: Pyramid, desc: 'Estelas verticais' },
+  { id: 'jade', label: 'Jade', Icon: Gem, desc: 'Cristais lapidados' },
 ]
 
 // Estado selecionado dos cartões de opção — o fundo translúcido vem de
@@ -332,17 +340,30 @@ export default function SettingsModal() {
               <div>
                 <h4 className="text-sm font-medium text-muted mb-3">Tema</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {themeList.map(t => (
-                    <button
-                      key={t.id}
-                      onClick={() => setTheme(t.id)}
-                      data-selected={theme === t.id}
-                      className={optionClass(theme === t.id, 'flex items-center justify-between gap-2 px-3 py-2.5 text-left')}
-                    >
-                      <span className="text-sm font-medium text-text truncate">{t.name}</span>
-                      {theme === t.id && <Check size={14} className="text-accent shrink-0" />}
-                    </button>
-                  ))}
+                  {themeList.map(t => {
+                    const tokens = themes[t.id]
+                    return (
+                      <button
+                        key={t.id}
+                        onClick={() => setTheme(t.id)}
+                        data-selected={theme === t.id}
+                        className={optionClass(theme === t.id, 'flex items-center justify-between gap-2 px-3 py-2.5 text-left')}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span
+                            className="w-3.5 h-3.5 rounded-full shrink-0 border"
+                            style={{
+                              background: `linear-gradient(135deg, ${tokens['--bg']} 48%, ${tokens['--accent']} 52%)`,
+                              borderColor: tokens['--border'],
+                            }}
+                            aria-hidden="true"
+                          />
+                          <span className="text-sm font-medium text-text truncate">{t.name}</span>
+                        </span>
+                        {theme === t.id && <Check size={14} className="text-accent shrink-0" />}
+                      </button>
+                    )
+                  })}
                 </div>
                 {pairedLayout && pairedLayout.id !== cardLayout && (
                   <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">

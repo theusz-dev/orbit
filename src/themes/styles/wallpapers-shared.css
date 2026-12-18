@@ -1,0 +1,58 @@
+/* =========================================================
+   CENÁRIOS DOS TEMAS DE WALLPAPER (sem imagens externas)
+   Camada fixa atrás do conteúdo (#root fica em z-index: 1).
+   Canvas procedural desenha uma vez no resize; SVG e CSS
+   compõem o resto com custo de CPU zero em repouso.
+   ========================================================= */
+
+.wp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wp-canvas,
+.wp-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Mantém a leitura limpa sobre nebulosas densas sem apagar as bordas. */
+.wp-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wp-backdrop--supernova::after,
+.wp-backdrop--vortice::after,
+.wp-backdrop--monolito::after,
+.wp-backdrop--esmeralda::after {
+  background: radial-gradient(ellipse 68% 62% at 50% 42%, rgba(4, 4, 10, 0.34), rgba(2, 2, 6, 0.56) 100%);
+}
+
+.wp-backdrop--abismo::after,
+.wp-backdrop--pilar::after {
+  background: radial-gradient(ellipse 72% 65% at 50% 44%, rgba(4, 6, 12, 0.18), rgba(2, 4, 8, 0.48) 100%);
+}
+
+.wp-backdrop--rinascimento::after {
+  background: radial-gradient(ellipse 68% 72% at 50% 45%, rgba(235, 226, 206, 0.32), rgba(214, 199, 172, 0.22) 100%);
+}
+
+/* =========================================================
+   ACESSIBILIDADE DE FOCO EM CARDS COM CLIP-PATH
+   clip-path recorta outline no próprio elemento, então o
+   indicador aparece no wrapper pai sem recorte via :has().
+   ========================================================= */
+.estilhaco-site:has(.estilhaco-frame:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
