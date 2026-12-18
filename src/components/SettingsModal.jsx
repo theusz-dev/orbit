@@ -3,7 +3,7 @@ import {
   X, Palette, ChevronLeft, ChevronRight, Search, Newspaper, FolderOpen, Database,
   Plus, Trash2, Download, Upload, Check, AlertCircle, MessageSquare,
   LayoutGrid, Sparkles, Waves, Atom, ListPlus, Gauge, Layers, LayoutDashboard, Cpu, BookOpen, ScanEye, Rocket, Swords, Sticker, ScrollText, Disc3,
-  Crosshair, Sparkle, Flame, SunMedium, Aperture, SquareStack, Globe2, Landmark, Droplets, Sailboat, Pyramid, Gem
+  Sparkle, Aperture, SquareStack, Landmark, Droplets, Pyramid, Gem
 } from 'lucide-react'
 import useStore, { searchProviders } from '../store/useStore'
 import { themes, themeList, themeLayouts } from '../themes/themes'
@@ -75,16 +75,11 @@ const cardLayouts = [
   { id: 'adesivo', label: 'Adesivo', Icon: Sticker, desc: 'Adesivos coloridos' },
   { id: 'tanzaku', label: 'Tanzaku', Icon: ScrollText, desc: 'Tiras verticais' },
   { id: 'vinil', label: 'Vinil', Icon: Disc3, desc: 'Discos de vinil' },
-  { id: 'reticula', label: 'Retícula', Icon: Crosshair, desc: 'Cruzamento óptico' },
   { id: 'estilhaco', label: 'Estilhaço', Icon: Sparkle, desc: 'Fragmentos prismáticos' },
-  { id: 'basalto', label: 'Basalto', Icon: Flame, desc: 'Lajes com fissuras' },
-  { id: 'nucleo', label: 'Núcleo', Icon: SunMedium, desc: 'Câmara bicolor' },
   { id: 'espiral', label: 'Espiral', Icon: Aperture, desc: 'Arcos áureos' },
   { id: 'lamina', label: 'Lâmina', Icon: SquareStack, desc: 'Placas de vidro' },
-  { id: 'orbe', label: 'Orbe', Icon: Globe2, desc: 'Esferas de plasma' },
   { id: 'codice', label: 'Códice', Icon: Landmark, desc: 'Lâminas de Da Vinci' },
   { id: 'abissal', label: 'Abissal', Icon: Droplets, desc: 'Janelas abissais' },
-  { id: 'nautica', label: 'Carta Náutica', Icon: Sailboat, desc: 'Velas e ondas' },
   { id: 'obelisco', label: 'Obelisco', Icon: Pyramid, desc: 'Estelas verticais' },
   { id: 'jade', label: 'Jade', Icon: Gem, desc: 'Facetas de esmeralda' },
 ]

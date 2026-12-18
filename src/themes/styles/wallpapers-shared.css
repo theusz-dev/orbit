@@ -37,126 +37,13 @@
   background: radial-gradient(ellipse 68% 62% at 50% 42%, rgba(4, 4, 10, 0.34), rgba(2, 2, 6, 0.56) 100%);
 }
 
-.wp-backdrop--magma::after {
-  background: radial-gradient(ellipse 74% 66% at 50% 44%, rgba(12, 6, 7, 0.24), rgba(8, 4, 5, 0.52) 100%);
-}
-
-.wp-backdrop--pulsar::after,
 .wp-backdrop--abismo::after,
 .wp-backdrop--pilar::after {
   background: radial-gradient(ellipse 72% 65% at 50% 44%, rgba(4, 6, 12, 0.18), rgba(2, 4, 8, 0.48) 100%);
 }
 
-.wp-backdrop--caustica::after {
-  background: radial-gradient(ellipse 62% 58% at 50% 38%, rgba(4, 1, 0, 0.14), rgba(4, 1, 0, 0.48) 100%);
-}
-
-.wp-backdrop--esfera::after {
-  z-index: 2;
-  background: radial-gradient(ellipse 60% 54% at 50% 48%, rgba(8, 4, 18, 0.42), rgba(8, 4, 18, 0.18) 68%, transparent 100%);
-}
-
 .wp-backdrop--rinascimento::after {
   background: radial-gradient(ellipse 68% 72% at 50% 45%, rgba(235, 226, 206, 0.32), rgba(214, 199, 172, 0.22) 100%);
-}
-
-/* Brasas lentas do tema Magma (transform + opacity apenas). */
-.wp-magma-embers {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.wp-magma-ember {
-  position: absolute;
-  bottom: -16px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #ffe49c 0 38%, #ff6d2b 72%, transparent 100%);
-  opacity: 0;
-  animation: wpEmberRise var(--dur, 26s) linear var(--delay, 0s) infinite;
-}
-
-@keyframes wpEmberRise {
-  0% { opacity: 0; transform: translate3d(0, 0, 0); }
-  14% { opacity: var(--peak, 0.8); }
-  84% { opacity: var(--peak, 0.65); }
-  100% { opacity: 0; transform: translate3d(var(--drift, 24px), -108vh, 0); }
-}
-
-[data-motion="reduced"] .wp-magma-embers {
-  display: none;
-}
-
-/* Orbe cósmico do tema Esfera (1385541). */
-.wp-esfera-scene {
-  position: absolute;
-  inset: 0;
-}
-
-.wp-esfera-orb {
-  position: absolute;
-  top: 46%;
-  left: 50%;
-  width: min(74vmin, 660px);
-  height: min(74vmin, 660px);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background:
-    radial-gradient(circle at 64% 34%, rgba(61, 139, 255, 0.52), transparent 44%),
-    radial-gradient(circle at 34% 66%, rgba(207, 115, 255, 0.48), transparent 48%),
-    radial-gradient(circle at 52% 48%, rgba(30, 62, 168, 0.42) 0%, rgba(16, 10, 44, 0.88) 64%, rgba(8, 4, 18, 0.96) 100%);
-  box-shadow:
-    inset 14px 0 32px rgba(246, 220, 255, 0.56),
-    inset 40px -8px 66px rgba(196, 86, 255, 0.4),
-    inset -28px 10px 64px rgba(34, 110, 245, 0.34),
-    -16px 0 52px rgba(212, 118, 255, 0.34),
-    0 0 100px rgba(132, 48, 224, 0.28);
-}
-
-/* Coroa esquerda incandescente da esfera — respira só em opacity. */
-.wp-esfera-corona {
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 190deg,
-    transparent 0deg,
-    rgba(246, 220, 255, 0.78) 48deg,
-    rgba(218, 128, 255, 0.62) 118deg,
-    rgba(88, 152, 255, 0.32) 195deg,
-    transparent 265deg
-  );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 4px), #000 100%);
-  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 4px), #000 100%);
-  animation: wpCoronaPulse 9s ease-in-out infinite;
-}
-
-@keyframes wpCoronaPulse {
-  0%, 100% { opacity: 0.78; }
-  50% { opacity: 1; }
-}
-
-.wp-esfera-svg {
-  z-index: 1;
-}
-
-/* Botão de som ambiente no cabeçalho (reutilizado por Magma e Mar Aberto). */
-.theme-masthead-action {
-  justify-self: end;
-  padding: 0.3rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
-}
-
-@media (max-width: 640px) {
-  .theme-masthead-action {
-    margin-top: 0.35rem;
-    justify-self: center;
-  }
 }
 
 /* =========================================================

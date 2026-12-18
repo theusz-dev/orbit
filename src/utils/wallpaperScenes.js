@@ -138,124 +138,6 @@ const drawSupernova = (ctx, w, h) => {
   ctx.globalCompositeOperation = 'source-over'
 }
 
-// 1081995 — Magma: correntes diagonais de fumaça vulcânica escura fendidas por
-// lava incandescente e uma caldeira ardente no alto.
-const drawMagma = (ctx, w, h) => {
-  const rng = createRng(1081995)
-  const bg = ctx.createLinearGradient(0, 0, w, h)
-  bg.addColorStop(0, '#130b0d')
-  bg.addColorStop(0.5, '#190d0c')
-  bg.addColorStop(1, '#0b0607')
-  ctx.fillStyle = bg
-  ctx.fillRect(0, 0, w, h)
-
-  const span = Math.max(w, h)
-  const diag = 0.88 // ~50° de inclinação, exatamente como as veias da imagem
-
-  // Caldeira incandescente no terço superior centro-direita.
-  ctx.globalCompositeOperation = 'screen'
-  drawPuff(ctx, w * 0.58, h * 0.18, span * 0.38, span * 0.26, diag, '224, 62, 16', 0.34)
-  drawPuff(ctx, w * 0.56, h * 0.16, span * 0.2, span * 0.14, diag - 0.1, '255, 138, 44', 0.36)
-  drawPuff(ctx, w * 0.59, h * 0.14, span * 0.09, span * 0.07, diag, '255, 214, 118', 0.28)
-
-  // Correntes diagonais de brasa (faixas laranja-carmesim).
-  for (let i = 0; i < 34; i++) {
-    const lane = (rng() - 0.5) * 1.35
-    const t = rng()
-    const x = w * (0.1 + t * 0.85) + lane * w * 0.22
-    const y = h * (0.05 + t * 0.9) - lane * h * 0.18
-    const rx = span * (0.1 + rng() * 0.18)
-    const ry = rx * (0.18 + rng() * 0.2)
-    const c = rng() < 0.35 ? '255, 128, 42' : rng() < 0.75 ? '214, 52, 16' : '150, 28, 12'
-    drawPuff(ctx, x, y, rx, ry, diag + (rng() - 0.5) * 0.28, c, 0.09 + rng() * 0.14)
-  }
-
-  // Cristas de fumaça basáltica escura recortando a lava por cima.
-  ctx.globalCompositeOperation = 'source-over'
-  for (let i = 0; i < 42; i++) {
-    const x = rng() * w
-    const y = rng() * h
-    // Mantém a caldeira superior respirando.
-    const dCaldera = Math.hypot((x - w * 0.57) / w, (y - h * 0.18) / h)
-    const rx = span * (0.08 + rng() * 0.16)
-    const ry = rx * (0.28 + rng() * 0.26)
-    const alpha = dCaldera < 0.22 ? 0.32 : 0.62 + rng() * 0.28
-    const tone = rng() < 0.5 ? '14, 9, 11' : '24, 14, 15'
-    drawPuff(ctx, x, y, rx, ry, diag + (rng() - 0.5) * 0.35, tone, alpha)
-  }
-
-  // Filamentos brilhantes nas bordas das cristas.
-  ctx.globalCompositeOperation = 'screen'
-  for (let i = 0; i < 18; i++) {
-    const x = w * (0.14 + rng() * 0.76)
-    const y = h * (0.08 + rng() * 0.84)
-    const rx = span * (0.04 + rng() * 0.09)
-    const ry = rx * 0.16
-    const c = rng() < 0.35 ? '255, 190, 86' : '255, 92, 28'
-    drawPuff(ctx, x, y, rx, ry, diag + (rng() - 0.5) * 0.22, c, 0.16 + rng() * 0.16)
-  }
-  ctx.globalCompositeOperation = 'source-over'
-}
-
-// 1304589 — Pulsar: núcleo glacial azul-gelo no centro cercado por muralhas de
-// nuvens cósmicas carmesim e ferrugem em contraste térmico extremo.
-const drawPulsar = (ctx, w, h) => {
-  const rng = createRng(1304589)
-  ctx.fillStyle = '#060304'
-  ctx.fillRect(0, 0, w, h)
-
-  scatterStars(ctx, w, h, rng, 340, ['255,255,255', '210,236,255', '255,190,170'], 0.5)
-
-  const cx = w * 0.5
-  const cy = h * 0.36
-  const span = Math.max(w, h)
-
-  // Anel externo de nuvens carmesim-ferrugem.
-  ctx.globalCompositeOperation = 'screen'
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2 + (rng() - 0.5) * 0.3
-    const dist = span * (0.14 + rng() * 0.36)
-    const x = cx + Math.cos(a) * dist * 1.15
-    const y = cy + Math.sin(a) * dist * 0.85
-    const rx = span * (0.09 + rng() * 0.14)
-    const ry = rx * (0.4 + rng() * 0.45)
-    const c = rng() < 0.45 ? '186, 38, 22' : rng() < 0.8 ? '128, 24, 18' : '228, 72, 38'
-    drawPuff(ctx, x, y, rx, ry, a + 0.5, c, 0.08 + rng() * 0.11)
-  }
-
-  // Focos carmesim nos cantos (topo-esq, esq-médio, inf-dir) como no panorama.
-  drawPuff(ctx, w * 0.22, h * 0.1, span * 0.16, span * 0.08, -0.1, '218, 44, 24', 0.22)
-  drawPuff(ctx, w * 0.07, h * 0.52, span * 0.12, span * 0.09, 0.3, '204, 40, 22', 0.2)
-  drawPuff(ctx, w * 0.88, h * 0.72, span * 0.18, span * 0.12, -0.35, '210, 42, 32', 0.22)
-  drawPuff(ctx, w * 0.74, h * 0.88, span * 0.16, span * 0.1, 0.2, '196, 52, 26', 0.18)
-
-  // Caverna azul-glacial central.
-  drawPuff(ctx, cx, cy, span * 0.22, span * 0.19, -0.2, '42, 128, 178', 0.3)
-  drawPuff(ctx, cx, cy, span * 0.12, span * 0.11, 0.2, '108, 212, 255', 0.34)
-
-  // Nuvens escuras esculpindo a borda da caverna azul.
-  ctx.globalCompositeOperation = 'source-over'
-  for (let i = 0; i < 20; i++) {
-    const a = (i / 20) * Math.PI * 2 + rng() * 0.25
-    const dist = span * (0.1 + rng() * 0.14)
-    drawPuff(
-      ctx,
-      cx + Math.cos(a) * dist * 1.08,
-      cy + Math.sin(a) * dist * 0.9,
-      span * (0.055 + rng() * 0.07),
-      span * (0.035 + rng() * 0.045),
-      a,
-      '10, 4, 5',
-      0.55 + rng() * 0.25,
-    )
-  }
-
-  // Estrela pulsar no coração da caverna.
-  ctx.globalCompositeOperation = 'screen'
-  drawStar(ctx, cx, cy, 2.2, '205, 244, 255', 16, true)
-  ctx.globalCompositeOperation = 'source-over'
-}
-
 // 1344087 — Vórtice: nuvens cósmicas de alta energia (ciano, ouro, carmesim e
 // magenta) convergindo em diagonais para o olho da espiral áurea.
 const drawVortice = (ctx, w, h) => {
@@ -532,8 +414,6 @@ const drawEsmeralda = (ctx, w, h) => {
 
 export const CANVAS_SCENES = {
   supernova: drawSupernova,
-  magma: drawMagma,
-  pulsar: drawPulsar,
   vortice: drawVortice,
   monolito: drawMonolito,
   abismo: drawAbismo,
