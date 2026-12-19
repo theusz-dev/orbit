@@ -1,12 +1,16 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { Search, X, ChevronRight } from 'lucide-react'
-import useStore, { searchProviders } from '../store/useStore'
+import useStore from '../store/useStore'
 import { openUrl } from '../utils/navigation'
 import { FREQUENT_CATEGORY, FREQUENT_LIMIT, rankByUsage } from '../utils/frequent'
 import { FOCUS_SEARCH_EVENT } from '../hooks/useKeyboardShortcuts'
+import { buildSearchUrl, getAllSearchProviders, parseBangQuery } from '../utils/search'
+import { useT } from '../hooks/useT'
 
 export default function SearchBar() {
+  const { t, lang } = useT()
   const searchProvider = useStore((state) => state.searchProvider)
+  const customSearchProviders = useStore((state) => state.customSearchProviders)
   const searchQuery = useStore((state) => state.searchQuery)
   const setSearchQuery = useStore((state) => state.setSearchQuery)
   const cycleSearchProvider = useStore((state) => state.cycleSearchProvider)
@@ -25,7 +29,17 @@ export default function SearchBar() {
   const inputRef = useRef(null)
   const debounceRef = useRef(null)
 
-  const provider = searchProviders[searchProvider]
+  const allProviders = useMemo(
+    () => getAllSearchProviders(customSearchProviders),
+    [customSearchProviders],
+  )
+  const baseProvider = allProviders[searchProvider] || allProviders[0]
+
+  const bangMatch = useMemo(
+    () => parseBangQuery(localQuery, customSearchProviders, lang),
+    [localQuery, customSearchProviders, lang],
+  )
+  const activeProvider = bangMatch?.provider || baseProvider
 
   useEffect(() => {
     setLocalQuery(searchQuery)
@@ -44,26 +58,28 @@ export default function SearchBar() {
     return () => window.removeEventListener(FOCUS_SEARCH_EVENT, onFocusSearch)
   }, [])
 
-  const normalizedQuery = localQuery.trim().toLowerCase()
+  const normalizedQuery = (bangMatch ? bangMatch.cleanQuery : localQuery).trim().toLowerCase()
 
   const filteredCount = useMemo(() => {
-    const inScope = sites.filter(site => site.workspace === activeWorkspace)
+    const inScope = sites.filter((site) => site.workspace === activeWorkspace)
 
     // "Frequentes" é uma visão derivada do uso, não uma categoria real.
     const inCategory = activeCategory === FREQUENT_CATEGORY
       ? rankByUsage(inScope, siteStats).slice(0, FREQUENT_LIMIT)
       : activeCategory === 'all'
         ? inScope
-        : inScope.filter(site =>
-            site.category === activeCategory &&
-            (!activeSubcategory || site.subcategory === activeSubcategory)
+        : inScope.filter(
+            (site) =>
+              site.category === activeCategory &&
+              (!activeSubcategory || site.subcategory === activeSubcategory),
           )
 
     if (!normalizedQuery) return inCategory.length
 
-    return inCategory.filter(site =>
-      site.name.toLowerCase().includes(normalizedQuery) ||
-      site.url.toLowerCase().includes(normalizedQuery)
+    return inCategory.filter(
+      (site) =>
+        site.name.toLowerCase().includes(normalizedQuery) ||
+        site.url.toLowerCase().includes(normalizedQuery),
     ).length
   }, [normalizedQuery, sites, activeCategory, activeSubcategory, activeWorkspace, siteStats])
 
@@ -73,8 +89,54 @@ export default function SearchBar() {
 
     clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => {
-      setSearchQuery(value)
+      // Quando há um bang ativo, não filtra a grade pelo token "!yt".
+      const bang = parseBangQuery(value, customSearchProviders, lang)
+      setSearchQuery(bang ? '' : value)
     }, 150)
+  }
+
+  const executeQuery = () => {
+    const trimmed = localQuery.trim()
+    if (!trimmed) {
+      inputRef.current?.focus()
+      return
+    }
+
+    const qLower = trimmed.toLowerCase()
+    if (qLower === 'do a barrel roll') {
+      document.body.classList.add('animate-barrel-roll')
+      setTimeout(() => document.body.classList.remove('animate-barrel-roll'), 2000)
+      setLocalQuery('')
+      setSearchQuery('')
+      return
+    }
+
+    if (qLower === 'sudo rm -rf /') {
+      document.body.classList.add('animate-shake')
+      setTimeout(() => document.body.classList.remove('animate-shake'), 1000)
+      setLocalQuery('')
+      setSearchQuery('')
+      return
+    }
+
+    const effectiveQuery = bangMatch ? bangMatch.cleanQuery : trimmed
+    const targetProvider = bangMatch?.provider || baseProvider
+
+    if (targetProvider.type === 'ai') {
+      if (effectiveQuery) setInitialChatMessage(effectiveQuery)
+      setLocalQuery('')
+      setSearchQuery('')
+      openChat()
+      return
+    }
+
+    if (!effectiveQuery) {
+      inputRef.current?.focus()
+      return
+    }
+
+    const finalUrl = buildSearchUrl(targetProvider.url, effectiveQuery)
+    if (finalUrl) openUrl(finalUrl, openInNewTab)
   }
 
   const handleKeyDown = (e) => {
@@ -82,52 +144,8 @@ export default function SearchBar() {
       e.preventDefault()
       cycleSearchProvider()
     } else if (e.key === 'Enter' && localQuery.trim()) {
-      const q = localQuery.trim().toLowerCase()
-
-      // Easter Eggs
-      if (q === 'do a barrel roll') {
-        document.body.classList.add('animate-barrel-roll')
-        setTimeout(() => document.body.classList.remove('animate-barrel-roll'), 2000)
-        setLocalQuery('')
-        setSearchQuery('')
-        return
-      }
-
-      if (q === 'sudo rm -rf /') {
-        document.body.classList.add('animate-shake')
-        setTimeout(() => document.body.classList.remove('animate-shake'), 1000)
-        setLocalQuery('')
-        setSearchQuery('')
-        return
-      }
-
-      // Normal Search Behavior
-      if (provider.type === 'ai') {
-        setInitialChatMessage(localQuery.trim())
-        setLocalQuery('')
-        setSearchQuery('')
-        openChat()
-      } else {
-        openUrl(provider.url + encodeURIComponent(localQuery.trim()), openInNewTab)
-      }
+      executeQuery()
     }
-  }
-
-  const handleSubmit = () => {
-    if (!localQuery.trim()) {
-      inputRef.current?.focus()
-      return
-    }
-
-    if (provider.type === 'ai') {
-      setInitialChatMessage(localQuery.trim())
-      setLocalQuery('')
-      setSearchQuery('')
-      openChat()
-      return
-    }
-
-    openUrl(provider.url + encodeURIComponent(localQuery.trim()), openInNewTab)
   }
 
   const clearQuery = () => {
@@ -136,30 +154,39 @@ export default function SearchBar() {
     inputRef.current?.focus()
   }
 
+  const filteredLabel =
+    filteredCount === 0
+      ? t('search.filteredNone')
+      : filteredCount === 1
+        ? t('search.filteredOne')
+        : t('search.filteredMany', { count: filteredCount })
+
   return (
     <div className="orbit-search-section w-full max-w-2xl mx-auto px-4 mb-10 animate-fadeIn">
       <div className="orbit-search relative">
         {/* Brilho na cor do provedor atrás do ícone — estático, sem animação. */}
         <div
           className="absolute inset-y-0 left-0 w-44 rounded-l-xl pointer-events-none"
-          style={{ background: `radial-gradient(ellipse 80% 110% at 12% 50%, ${provider.color}80, ${provider.color}33 25%, ${provider.color}0a 55%, transparent 80%)` }}
-          aria-hidden
+          style={{
+            background: `radial-gradient(ellipse 80% 110% at 12% 50%, ${activeProvider.color}80, ${activeProvider.color}33 25%, ${activeProvider.color}0a 55%, transparent 80%)`,
+          }}
+          aria-hidden="true"
         />
 
         <button
           type="button"
           className="orbit-search-provider absolute z-10 left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 cursor-pointer hover:scale-110 transition-transform"
           onClick={cycleSearchProvider}
-          title={`Buscando com ${provider.name} — clique ou pressione Tab para trocar de provedor`}
-          aria-label={`Provedor de busca: ${provider.name}. Clique para trocar`}
+          title={t('search.providerTitle', { provider: activeProvider.name })}
+          aria-label={t('search.providerTitle', { provider: activeProvider.name })}
         >
           <span
-            className="w-6 h-6 flex items-center justify-center rounded-md text-[11px] font-bold"
-            style={{ backgroundColor: provider.color, color: '#fff' }}
+            className="w-6 h-6 flex items-center justify-center rounded-md text-[10px] font-bold"
+            style={{ backgroundColor: activeProvider.color, color: '#fff' }}
           >
-            {provider.icon}
+            {activeProvider.icon}
           </span>
-          <ChevronRight size={12} className="text-muted" />
+          <ChevronRight size={12} className="text-muted" aria-hidden="true" />
         </button>
 
         <input
@@ -168,47 +195,81 @@ export default function SearchBar() {
           value={localQuery}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          placeholder={provider.type === 'ai' ? 'Pergunte à IA ou filtre sites' : `Pesquisar com ${provider.name} ou filtrar sites`}
+          placeholder={
+            activeProvider.type === 'ai'
+              ? t('search.placeholderAi')
+              : t('search.placeholder', { provider: activeProvider.name })
+          }
           className="w-full pl-14 pr-24 py-[0.625rem] bg-card border border-border rounded-xl text-text placeholder-muted text-lg focus:border-accent transition-colors"
         />
 
         {localQuery && (
           <button
+            type="button"
             className="absolute z-10 right-14 top-1/2 -translate-y-1/2 p-1.5 text-muted hover:text-text transition-colors"
             onClick={clearQuery}
-            aria-label="Limpar pesquisa"
+            aria-label={t('search.clear')}
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         )}
 
         <button
+          type="button"
           className="absolute z-10 right-4 top-1/2 -translate-y-1/2 p-2 text-muted hover:text-accent transition-colors"
-          onClick={handleSubmit}
-          aria-label={provider.type === 'ai' ? 'Abrir chat IA' : 'Pesquisar na web'}
+          onClick={executeQuery}
+          aria-label={activeProvider.type === 'ai' ? t('search.openAi') : t('search.searchWeb')}
         >
-          <Search size={20} />
+          <Search size={20} aria-hidden="true" />
         </button>
       </div>
 
-      {/* Sempre visível para quem ainda não conhece os atalhos, mas discreta
-          até o usuário começar a digitar. Pode ser dispensada de vez — fica
-          salvo no navegador para não voltar a aparecer. */}
-      {!searchHintDismissed && (
-        <p className={`mt-2 flex items-center justify-center gap-1.5 text-center text-muted text-xs transition-opacity ${localQuery ? 'opacity-100' : 'opacity-60'}`}>
+      {/* Feedback vivo ao digitar (bang detectado ou contagem de sites locais) */}
+      {localQuery.trim() ? (
+        <div
+          className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-muted"
+          aria-live="polite"
+        >
+          {bangMatch ? (
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-accent text-accent font-medium"
+              style={{ background: 'color-mix(in oklab, var(--accent) 12%, transparent)' }}
+            >
+              {t('search.bangActive', { bang: bangMatch.bang, provider: bangMatch.provider.name })}
+            </span>
+          ) : (
+            <span>{filteredLabel}</span>
+          )}
+          <span className="opacity-50">·</span>
           <span>
-            <kbd className="px-1.5 py-0.5 bg-border rounded text-[10px]">Tab</kbd> ou clique no provedor para trocar ·
-            <kbd className="px-1.5 py-0.5 bg-border rounded text-[10px] ml-1">Enter</kbd> {provider.type === 'ai' ? 'para abrir o chat' : `para pesquisar com ${provider.name}`}
+            <kbd className="px-1.5 py-0.5 bg-border rounded text-[10px]">Enter</kbd>{' '}
+            {activeProvider.type === 'ai'
+              ? t('search.hintEnterChat')
+              : t('search.hintEnterSearch', { provider: activeProvider.name })}
           </span>
-          <button
-            onClick={dismissSearchHint}
-            className="p-0.5 text-muted hover:text-text transition-colors shrink-0"
-            aria-label="Não mostrar mais esta dica"
-            title="Não mostrar mais esta dica"
-          >
-            <X size={12} />
-          </button>
-        </p>
+        </div>
+      ) : (
+        !searchHintDismissed && (
+          <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-muted text-xs opacity-60 transition-opacity">
+            <span>
+              <kbd className="px-1.5 py-0.5 bg-border rounded text-[10px]">Tab</kbd>{' '}
+              {t('search.hintTab')} ·{' '}
+              <kbd className="px-1.5 py-0.5 bg-border rounded text-[10px]">Enter</kbd>{' '}
+              {activeProvider.type === 'ai'
+                ? t('search.hintEnterChat')
+                : t('search.hintEnterSearch', { provider: activeProvider.name })}
+            </span>
+            <button
+              type="button"
+              onClick={dismissSearchHint}
+              className="p-0.5 text-muted hover:text-text transition-colors shrink-0"
+              aria-label={t('search.hintDismiss')}
+              title={t('search.hintDismiss')}
+            >
+              <X size={12} aria-hidden="true" />
+            </button>
+          </p>
+        )
       )}
     </div>
   )

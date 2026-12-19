@@ -1,8 +1,8 @@
 # 🪐 Orbit
 
-**Sua página inicial, do seu jeito.**
+**Sua página inicial, do seu jeito — rápida, autoral e 100% local-first.**
 
-Orbit é uma startpage personalizada para seu navegador. Rápida, bonita, sem contas, sem backend. Apenas você e seus sites favoritos — a um clique de distância.
+Orbit é uma startpage open source para navegador (disponível como **PWA** e **extensão oficial Manifest V3** para Chrome, Edge e Firefox). Sem contas, sem backend, com **17 temas autorais**, **17 estilos de cards**, paleta de comandos (`Ctrl+K`), busca com bangs, kit completo de foco e suporte a **Português e Inglês**.
 
 ---
 
@@ -18,118 +18,106 @@ Orbit é uma startpage personalizada para seu navegador. Rápida, bonita, sem co
 
 ## 🤔 Por que usar?
 
-Você abre o navegador dezenas de vezes por dia. Cada vez é a mesma história: digitar o mesmo site, fazer a mesma pesquisa, perder tempo.
-
-**Orbit resolve isso.** Tudo que você precisa, uma tela de distância.
-
----
-
-## 📖 Sobre
-
-Orbit nasceu da frustração com páginas iniciais genéricas e invasivas. É um projeto open source feito por quem usa — sem contas, sem backend. Seus atalhos, temas e preferências ficam no `localStorage` do navegador. Sua startpage, seus dados, seu jeito.
+Você abre uma nova aba dezenas de vezes por dia. Em vez de uma tela genérica ou invasiva, o Orbit transforma cada nova aba em um espaço bonito, rápido e útil — onde seus atalhos, buscas, tarefas, foco e clima ficam a um toque do teclado, 100% salvos no seu navegador.
 
 ---
 
 ## ✨ Funcionalidades
 
-### 🕐 Relógio e Data
-Exibição em tempo real, sempre visível. Simples e elegante.
+### 🎨 17 Temas Autorais, 17 Layouts de Cards e Wallpaper Próprio
+Teste qualquer combinação **ao vivo** numa gaveta lateral com botão de tela cheia, copie um link compartilhável do seu visual (`?theme=sumie&layout=tanzaku`) ou suba seu próprio wallpaper com controle de visibilidade, escurecimento e desfoque.
 
-### 🔍 Barra de Pesquisa Inteligente
-- `Tab` → alterna entre provedores (Google, DuckDuckGo, YouTube, Ecosia) e Chat IA
-- Digite para filtrar seus sites simultaneamente
-- `Enter` → abre a busca web
+| Tema | Layout Combinado | Estética |
+|------|------------------|----------|
+| ☀️ Minimal Light | Clássico | Limpo, leve, minimalista |
+| ⬛ Premium Dark | Clássico | Grafite + branco escovado, mostrador orbital e cometa no cursor |
+| 🌌 Space | *(livre)* | Campo estelar animado em canvas |
+| 💜 Cyberpunk | Cyber | Neon vibrante, slots netrunner |
+| 🗃️ Arquivo Noûs | Arquivo | Papel analógico, placas editoriais |
+| 🔵 Detroit | Android | Interface Cyberlife RK800, jardim zen e boot |
+| 🌑 Berserk · Eclipse | Painel | Quadros de mangá, cinzas e coroa do Eclipse |
+| 🎋 Sumi-e | Tanzaku | Papel washi, tinta sumi e tiras verticais com selo hanko |
+| 🌿 Herbário · Naturalista | Exsicata | Folhas animadas e fichas botânicas prensadas |
+| 🏜️ Horizonte · Dunas | Dunas | Terreno de partículas, firmamento e placas astronômicas |
+| ✨ Supernova | Estilhaço | Nebulosa prismática e fragmentos |
+| 🌀 Vórtice | Espiral | Espiral áurea e traços técnicos |
+| 🪟 Monólito | Lâmina | Painéis translúcidos de vidro cósmico |
+| 🏛️ Rinascimento | Códice | Pergaminho sépia, Duomo de Florença e geometria vitruviana |
+| 🌊 Abismo Azul | Abissal | Íris óptica bioluminescente |
+| 🔺 Pilar Estelar | Obelisco | Estelas verticais ciano e carmesim |
+| 💎 Nebulosa Jade | Jade | Cristais esmeralda lapidados |
 
-### ⭐ Sites Frequentes
-- O Orbit conta quantas vezes você abre cada site e monta uma aba **Frequentes** sozinho
-- Os contadores ficam só no seu navegador — dá para zerar quando quiser
+*(Além dos layouts **Dualidade** e **Spin** quânticos, combináveis com qualquer tema.)*
 
-### 🗂️ Espaços de Trabalho
-- Crie conjuntos independentes de sites: **Pessoal**, **Trabalho**, **Estudos**...
-- Troque de contexto com um clique, sem misturar os atalhos
-- Remover um espaço nunca apaga sites — eles são movidos para outro
+### ⚡ Paleta de Comandos (`Ctrl+K` / `⌘K`)
+Faça quase tudo sem tirar a mão do teclado:
+- Abra qualquer site ou troque de espaço/tema
+- `+ reunião 14h` → cria tarefa na agenda com lembrete no horário
+- `n ideia rápida` → adiciona às notas
+- `10m chá` → inicia timer avulso
+- `2*37 + 15` → calculadora instantânea (Enter copia)
+- `100 usd` → conversão de câmbio em tempo real (AwesomeAPI)
+- `!yt lo-fi` → busca direta via bang
 
-### 🌤️ Clima
-- Temperatura, condição, máxima/mínima e sensação térmica logo abaixo do relógio
-- Dados do **Open-Meteo** — gratuito e **sem API key**
-- Busque a cidade pelo nome ou use sua localização
+### 🔍 Barra de Busca Inteligente com Bangs e IA
+- Filtra seus sites localmente enquanto digita (com contagem ao vivo)
+- `Tab` alterna entre **Google**, **DuckDuckGo**, **YouTube**, **Ecosia**, **Perplexity**, **ChatGPT**, **Claude**, **AI Chat** e **buscadores customizados** criados por você
+- **Bangs prontos**: `!g`, `!ddg`, `!yt`, `!p`, `!gpt`, `!cl`, `!gh`, `!w`, `!r`, `!npm`, `!mdn`, `!maps` + seus próprios bangs
+- **Chat IA flexível**: compatível com **DeepSeek**, **OpenRouter** (modelos gratuitos), **Groq**, **OpenAI**, **Google Gemini**, **Ollama (local, sem API key)** ou qualquer endpoint OpenAI-compatible
 
-### 📝 Notas Rápidas e ⏱️ Pomodoro
-- Bloco de anotações sempre à mão, salvo automaticamente
-- Timer de foco com ciclos de 25/5 min, com o tempo no título da aba
-- O timer usa o relógio do sistema, então não atrasa com a aba em segundo plano
+### 🗂️ Organização Poderosa + Importação de Favoritos
+- **Importe seus favoritos em segundos**: arquivo `bookmarks.html` (Chrome, Firefox, Edge, Safari, Brave) ou **1 clique direto do navegador** na extensão oficial — pastas viram categorias e subcategorias automaticamente
+- **Espaços de trabalho** independentes (Pessoal, Trabalho, Estudos…) — cada espaço tem suas próprias categorias e subcategorias
+- **Abrir todos**: abra todos os sites de uma categoria ou projeto em 1 clique
+- **Atalhos de 1 tecla** (`a`–`z` / `0`–`9`), **arrastar e soltar** e aba automática de **Sites Frequentes**
 
-### 📴 Funciona Offline (PWA)
-- Instale o Orbit como aplicativo no desktop ou celular
-- A página abre completa mesmo sem internet
-- Favicons e fontes ficam em cache — carregamento instantâneo e menos requisições externas
+### 🧘 Kit de Foco no Dock Inferior
+- **Agenda do dia** (`t`): tarefas com lembretes por horário e rollover automático à meia-noite
+- **Pomodoro persistente**: sobrevive a recarregamento de aba, com ritmos `25/5`, `50/10` e `15/3`
+- **Timers avulsos** com contagem no título e anel de progresso no favicon da aba
+- **Notas rápidas** com salvamento automático
+- **Som ambiente sintetizado** em Web Audio (chuva, lareira, ondas, ruídos) — funciona 100% offline sem MP3
+- **Resumo semanal** com horas de foco, tarefas concluídas e sites mais abertos
 
-### 🗂️ Cards de Sites
-- Adicione quantos sites quiser
-- **Arraste e solte** para reorganizar
-- Favicon automático via Google
-- Edite ou remova com um clique
+### 🕐 Relógio, 🌤️ Clima e 📰 Notícias Multi-fonte
+- **Relógio personalizável**: 24h/12h, exibir/ocultar segundos e saudação opcional com seu nome
+- **Clima** via Open-Meteo (gratuito, sem API key)
+- **Feed de notícias opcional**: escolha **TabNews**, **Hacker News**, **Reddit** (qualquer subreddit), **RSS / Atom** — ou desligue completamente para uma página minimalista
 
-### 📂 Categorias Personalizadas
-- Crie suas próprias categorias (Dev, Trabalho, Social, Entretenimento...)
-- Filtre seus sites instantaneamente por contexto
-
-### 📰 Feed TabNews
-- Conteúdo direto do **[TabNews](https://www.tabnews.com.br)** — a comunidade brasileira de tecnologia
-- Visualize posts **mais relevantes** ou **mais recentes**
-- Atualização automática a cada 5 minutos
-- Sem API key necessária
-
-### 🎨 6 Temas de Cores
-
-| Tema | Descrição |
-|------|-----------|
-| ☀️ Minimal Light | Clássico, limpo, profissional |
-| ⬛ Premium Dark | Preto puro, minimalismo absoluto |
-| 🌌 Space | Estrelas animadas no fundo |
-| 💜 Cyberpunk | Neon vibrante, futurista |
-| 🗃️ Arquivo Noûs | Visual de arquivo analógico |
-| 🔵 Detroit | Interface androide futurista |
-
-### 📐 Layouts de Cards
-
-| Layout | Descrição |
-|--------|-----------|
-| 🔲 Clássico | Ícones em grade tradicional |
-| 🌊 Dualidade | Onda-partícula quântica |
-| ⚛️ Spin | Spin quântico animado |
-| 🖥️ Cyber | Slot netrunner |
-| 🗃️ Arquivo | Placas editoriais |
-| 🤖 Android | Interface RK800 |
-
-### 💾 Export/Import
-Exporte sites, espaços, widgets, tema e preferências em JSON. Importe em outro dispositivo e tenha tudo exatamente igual. Chaves de API ficam de fora por padrão (opção na exportação).
-
-### 🪶 Modo Leve de Animações
-Reduza animações decorativas (ou siga `prefers-reduced-motion`) para economizar CPU/GPU — ideal em notebooks e temas com muitos efeitos.
+### 💾 Backup, Sync Bidirecional e 🌍 PT-BR / EN
+- **Sync sem conta**: aponte o backup automático para um arquivo numa pasta sincronizada (Google Drive, iCloud, Dropbox, OneDrive) para sincronizar entre PCs — ou use o **sync nativo do navegador** na extensão oficial
+- **Internacionalização**: Português (Brasil) e English com detecção automática
+- **PWA Offline** + **Modo Leve de Animações** + **code-splitting** de temas e fontes sob demanda
 
 ---
 
 ## 🚀 Como Usar
 
-1. 🌐 **Acesse** [orbit-portal.netlify.app](https://orbit-portal.netlify.app/) no navegador
-2. 🧩 **Instale a extensão** [New Tab Redirect](https://chromewebstore.google.com/detail/new-tab-redirect/icpgjfneehieebagbmdbhnlpiopdcmna) (de terceiros, não é do Orbit) e configure a URL do Orbit — assim ele abre em cada nova aba
-3. 📂 **Adicione seus sites** e organize por categorias
-4. 🎨 **Escolha seu tema** e layout favoritos
-5. ✅ **Pronto** — tudo salvo localmente, sem contas
+### Opção 1 — Extensão Oficial (Recomendado)
+Abre instantaneamente em cada nova aba (0 ms), com importação de favoritos em 1 clique, sync do navegador e zero analytics:
+
+```bash
+npm install
+npm run build:extension   # gera dist-extension/ (Chrome, Edge, Brave, Opera)
+npm run build:firefox     # gera dist-firefox/ (Firefox)
+```
+
+Depois carregue `dist-extension/` em `chrome://extensions` (*Modo do desenvolvedor → Carregar sem compactação*). Veja detalhes em [extension/README.md](./extension/README.md) e [CHROMEWEBSTORE.md](./CHROMEWEBSTORE.md).
+
+### Opção 2 — Web / PWA
+1. Acesse **[orbit-portal.netlify.app](https://orbit-portal.netlify.app/)**
+2. Passe pelo onboarding rápido de 20 segundos (tema + perfil/favoritos + clima)
+3. Instale como PWA ou use a extensão oficial para abrir em cada nova aba
 
 ---
 
-## 🛡️ Filosofia
+## 🛡️ Filosofia & Privacidade
 
-- 🔒 **Dados locais** — atalhos e preferências ficam no seu navegador
-- 🚫 **Sem contas** — não precisa se cadastrar em nada
-- 🆓 **Sem API key** — clima (Open-Meteo) e notícias (TabNews) funcionam sem cadastro; Chat IA é opcional
-- 📴 **Sem backend** — PWA com shell offline, 100% client-side
-- 🪶 **Leve quando precisa** — modo de animações reduzidas
-- 🤝 **Open source** — código aberto, contribuições bem-vindas
-
-> Há analytics anônimo opcional (Umami) na página hospedada para entender uso agregado. Seus sites e configurações **não** são enviados.
+- 🔒 **100% local-first** — seus sites, notas, agenda e preferências ficam no seu navegador
+- 🚫 **Sem contas e sem backend**
+- 🆓 **Sem API key obrigatória** — clima, notícias, câmbio e busca com Perplexity/ChatGPT/Claude funcionam direto
+- 🔍 **Transparência total** — na versão web hospedada há um toggle explícito em *Configurações > Backup e privacidade* para métricas agregadas anônimas (Umami, sem ID de usuário). Na **extensão oficial**, nenhum script de analytics é incluído.
+- 🤝 **Open source** sob licença MIT
 
 ---
 
@@ -137,9 +125,9 @@ Reduza animações decorativas (ou siga `prefers-reduced-motion`) para economiza
 
 | | Tecnologia |
 |-------|-----------|
-| ⚛️ UI | React 18 |
-| ⚡ Build | Vite 5 |
-| 🎨 Estilo | Tailwind CSS 3 |
+| ⚛️ UI | React 18 (JSX) |
+| ⚡ Build | Vite 5 (Web PWA + Extensão Manifest V3) |
+| 🎨 Estilo | Tailwind CSS 3 + CSS Custom Properties |
 | 🗃️ Estado | Zustand |
 | ✋ Drag & Drop | dnd-kit |
 | 🖼️ Ícones | Lucide React |

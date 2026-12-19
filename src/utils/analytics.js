@@ -1,4 +1,5 @@
 import { storage } from './storage'
+import { isExtension } from './extension'
 
 const ENTRY_INTERVAL_MS = 30 * 60 * 1000
 const UMAMI_RETRY_DELAY_MS = 250
@@ -26,26 +27,6 @@ const getDateDiffInDays = (startDateKey, endDateKey) => {
 const getStoredNumber = (key, fallback = 0) => {
   const value = Number(storage.get(key))
   return Number.isFinite(value) ? value : fallback
-}
-
-const createAnalyticsId = () => {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-    return crypto.randomUUID()
-  }
-
-  return `orbit_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
-}
-
-const getAnalyticsId = () => {
-  const existingId = storage.get('analytics_id')
-
-  if (existingId) {
-    return existingId
-  }
-
-  const analyticsId = createAnalyticsId()
-  storage.set('analytics_id', analyticsId)
-  return analyticsId
 }
 
 const waitForUmami = (attempt = 0) => new Promise((resolve) => {
@@ -82,11 +63,15 @@ export const trackOrbitUsage = async ({ theme, searchProvider } = {}) => {
     return
   }
 
+  // Zero telemetria dentro da extensão oficial ou quando o usuário opta por desligar.
+  if (isExtension() || storage.get('analytics_enabled') === false) {
+    return
+  }
+
   usageTracked = true
 
   const now = Date.now()
   const today = getLocalDateKey(new Date(now))
-  const analyticsId = getAnalyticsId()
   const openCount = getStoredNumber('analytics_open_count') + 1
   const previousActiveDaysCount = getStoredNumber('analytics_active_days_count')
   const lastActiveDate = storage.get('analytics_last_active_date')
@@ -118,12 +103,7 @@ export const trackOrbitUsage = async ({ theme, searchProvider } = {}) => {
     return
   }
 
-  try {
-    await umami.identify(analyticsId)
-  } catch (error) {
-    console.error('Umami identify error:', error)
-  }
-
+  // Apenas eventos agregados anônimos — sem umami.identify() nem UUID persistente.
   trackEvent(umami, 'orbit_pageview', sharedData)
 
   if (shouldTrackEntry) {

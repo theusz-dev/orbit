@@ -13,12 +13,14 @@ import { useAgendaReminders } from '../hooks/useAgendaReminders'
 import { useTabStatus } from '../hooks/useTabStatus'
 import { formatCountdown } from '../utils/commands'
 import { weekKey } from '../utils/activity'
+import { useT } from '../hooks/useT'
 
 // Evento para a paleta de comandos controlar o Pomodoro, cujo estado vive
 // aqui (e não no store) para o timer sobreviver ao fechamento do painel.
 export const POMODORO_EVENT = 'orbit:pomodoro'
 
 export default function WidgetDock() {
+  const { t } = useT()
   const widgets = useStore((state) => state.widgets)
   const notes = useStore((state) => state.notes)
   const agenda = useStore((state) => state.agenda)
@@ -75,38 +77,38 @@ export default function WidgetDock() {
     widgets.agenda && {
       id: 'agenda',
       icon: ListTodo,
-      label: 'Agenda',
+      label: t('dock.agenda'),
       badge: agendaPending > 0 ? String(agendaPending) : null,
     },
     widgets.notes && {
       id: 'notes',
       icon: StickyNote,
-      label: 'Notas',
+      label: t('dock.notes'),
       badge: notes.trim() ? '•' : null,
     },
     widgets.pomodoro && {
       id: 'pomodoro',
       icon: Timer,
-      label: 'Pomodoro',
+      label: t('dock.pomodoro'),
       badge: pomodoro.running ? formatClock(pomodoro.remaining) : null,
     },
     // Timers aparecem com o widget de foco ligado ou sempre que houver um rodando.
     (widgets.pomodoro || timers.length > 0) && {
       id: 'timers',
       icon: Hourglass,
-      label: 'Timers',
+      label: t('dock.timers'),
       badge: nextTimer ? formatCountdown(nextTimer - now) : null,
     },
     widgets.ambient && {
       id: 'ambient',
       icon: Headphones,
-      label: 'Som ambiente',
+      label: t('dock.ambient'),
       badge: ambientPlaying ? '♪' : null,
     },
     widgets.summary && {
       id: 'summary',
       icon: BarChart3,
-      label: 'Resumo da semana',
+      label: t('dock.summary'),
       badge: summaryIsNew ? '•' : null,
     },
   ].filter(Boolean)
@@ -118,9 +120,10 @@ export default function WidgetDock() {
       {dockPanel && (
         <div className="relative bg-card border border-border rounded-2xl p-4 shadow-xl animate-slideIn">
           <button
+            type="button"
             onClick={() => setDockPanel(null)}
             className="absolute top-3 right-3 text-muted hover:text-text transition-colors"
-            aria-label="Fechar painel"
+            aria-label={t('dock.closePanel')}
           >
             <X size={16} />
           </button>

@@ -2,37 +2,26 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Command, ListTodo, StickyNote, Hourglass, Calculator, Coins, Search, Globe, Plus,
   Headphones, Square, BarChart3, Database, Settings, Palette, Layers, Timer, CornerDownLeft,
+  Share2,
 } from 'lucide-react'
-import useStore, { searchProviders } from '../store/useStore'
+import useStore from '../store/useStore'
 import { themeList } from '../themes/themes'
 import { ambientSounds } from '../utils/ambient'
 import { openSite, openUrl } from '../utils/navigation'
 import { parseAgendaInput } from '../utils/agenda'
 import { requestNotificationPermission } from '../utils/audio'
 import { backupNow } from '../utils/backup'
+import { buildSearchUrl, getAllSearchProviders, parseBangQuery } from '../utils/search'
 import {
   fold, parseTimer, formatDuration, evaluateMath, formatNumber,
   parseCurrency, fetchRate, formatMoney,
 } from '../utils/commands'
 import { POMODORO_EVENT } from './WidgetDock'
 import SiteIcon from './SiteIcon'
-
-// Espelha as seções das Configurações — o modal é lazy e importar dele puxaria
-// o chunk inteiro para o bundle principal.
-const settingsSections = [
-  { id: 'appearance', label: 'Tema e visual' },
-  { id: 'widgets', label: 'Widgets' },
-  { id: 'news', label: 'Notícias' },
-  { id: 'search', label: 'Busca' },
-  { id: 'ai', label: 'Chat IA' },
-  { id: 'workspaces', label: 'Espaços' },
-  { id: 'categories', label: 'Categorias' },
-  { id: 'bulk', label: 'Adicionar em lote' },
-  { id: 'data', label: 'Backup' },
-]
+import { useT } from '../hooks/useT'
 
 const TASK_PREFIX = /^(?:\+|t |tarefa |todo )\s*(.+)$/i
-const NOTE_PREFIX = /^(?:n |nota )\s*(.+)$/i
+const NOTE_PREFIX = /^(?:n |nota |note )\s*(.+)$/i
 
 const copy = async (text) => {
   try {
@@ -48,14 +37,6 @@ const matches = (haystack, query) => {
   return fold(query).split(/\s+/).filter(Boolean).every((token) => text.includes(token))
 }
 
-const EXAMPLES = [
-  ['+ reunião 14h', 'tarefa com lembrete'],
-  ['n ideia', 'nota rápida'],
-  ['10m chá', 'timer'],
-  ['2*37', 'calculadora'],
-  ['100 usd', 'câmbio'],
-]
-
 export default function CommandPalette() {
   const open = useStore((state) => state.paletteOpen)
   const close = useStore((state) => state.closePalette)
@@ -65,6 +46,9 @@ export default function CommandPalette() {
 }
 
 function PaletteDialog({ onClose }) {
+  const { t, lang } = useT()
+  const isEn = lang === 'en'
+
   const sites = useStore((state) => state.sites)
   const siteStats = useStore((state) => state.siteStats)
   const workspaces = useStore((state) => state.workspaces)
@@ -72,6 +56,7 @@ function PaletteDialog({ onClose }) {
   const widgets = useStore((state) => state.widgets)
   const openInNewTab = useStore((state) => state.openInNewTab)
   const searchProvider = useStore((state) => state.searchProvider)
+  const customSearchProviders = useStore((state) => state.customSearchProviders)
   const ambientPlaying = useStore((state) => state.ambientPlaying)
 
   const [query, setQuery] = useState('')
@@ -91,7 +76,6 @@ function PaletteDialog({ onClose }) {
     let cancelled = false
     setRate({ key: currencyKey, status: 'loading', value: null })
     const [from, to] = currencyKey.split('-')
-    // Debounce curto: digitar "100 usd em eur" não dispara uma requisição por tecla.
     const timeout = setTimeout(() => {
       fetchRate(from, to)
         .then((value) => { if (!cancelled) setRate({ key: currencyKey, status: 'ok', value }) })
@@ -100,45 +84,85 @@ function PaletteDialog({ onClose }) {
     return () => { cancelled = true; clearTimeout(timeout) }
   }, [currencyKey])
 
+  const settingsSections = useMemo(
+    () => [
+      { id: 'appearance', label: t('settings.sec.appearance') },
+      { id: 'widgets', label: t('settings.sec.widgets') },
+      { id: 'news', label: t('settings.sec.news') },
+      { id: 'search', label: t('settings.sec.search') },
+      { id: 'ai', label: t('settings.sec.ai') },
+      { id: 'workspaces', label: t('settings.sec.workspaces') },
+      { id: 'categories', label: t('settings.sec.categories') },
+      { id: 'bulk', label: t('settings.sec.bulk') },
+      { id: 'data', label: t('settings.sec.data') },
+    ],
+    [t],
+  )
+
+  const examples = useMemo(
+    () => [
+      [isEn ? '+ meeting 14:00' : '+ reunião 14h', t('palette.exTask')],
+      [isEn ? 'n quick idea' : 'n ideia', t('palette.exNote')],
+      [isEn ? '10m tea' : '10m chá', t('palette.exTimer')],
+      ['2*37', t('palette.exMath')],
+      ['100 usd', t('palette.exCurrency')],
+      ['!yt lo-fi', 'bang'],
+    ],
+    [isEn, t],
+  )
+
   const results = useMemo(() => {
     const store = useStore.getState()
     const toast = (message) => store.setToast({ message })
     const items = []
 
-    // — Ações fixas (também servem de sugestões com a busca vazia) —
     const actions = [
-      { id: 'add-site', icon: Plus, title: 'Adicionar site', keywords: 'novo site', run: () => store.openAddSite() },
-      widgets.agenda && { id: 'agenda', icon: ListTodo, title: 'Abrir agenda', keywords: 'tarefas todo', run: () => store.setDockPanel('agenda') },
-      widgets.notes && { id: 'notes', icon: StickyNote, title: 'Abrir notas', keywords: 'anotações', run: () => store.setDockPanel('notes') },
+      { id: 'add-site', icon: Plus, title: t('category.addSite'), keywords: 'novo site add new', run: () => store.openAddSite() },
+      widgets.agenda && { id: 'agenda', icon: ListTodo, title: isEn ? 'Open agenda' : 'Abrir agenda', keywords: 'tarefas todo tasks', run: () => store.setDockPanel('agenda') },
+      widgets.notes && { id: 'notes', icon: StickyNote, title: isEn ? 'Open notes' : 'Abrir notas', keywords: 'anotações notes', run: () => store.setDockPanel('notes') },
       widgets.pomodoro && {
-        id: 'pomodoro', icon: Timer, title: 'Iniciar foco (Pomodoro)', keywords: 'pomodoro foco concentrar',
+        id: 'pomodoro', icon: Timer, title: isEn ? 'Start focus (Pomodoro)' : 'Iniciar foco (Pomodoro)', keywords: 'pomodoro foco focus',
         run: () => { window.dispatchEvent(new CustomEvent(POMODORO_EVENT, { detail: 'start' })); store.setDockPanel('pomodoro') },
       },
-      { id: 'timers', icon: Hourglass, title: 'Abrir timers', keywords: 'cronômetro temporizador', run: () => store.setDockPanel('timers') },
-      widgets.summary && { id: 'summary', icon: BarChart3, title: 'Resumo da semana', keywords: 'estatísticas semana', run: () => store.setDockPanel('summary') },
-      ambientPlaying && { id: 'ambient-stop', icon: Square, title: 'Parar som ambiente', keywords: 'som parar silêncio', run: () => store.stopAmbient() },
+      { id: 'timers', icon: Hourglass, title: isEn ? 'Open timers' : 'Abrir timers', keywords: 'cronômetro timer', run: () => store.setDockPanel('timers') },
+      widgets.summary && { id: 'summary', icon: BarChart3, title: t('dock.summary'), keywords: 'estatísticas semana stats', run: () => store.setDockPanel('summary') },
+      ambientPlaying && { id: 'ambient-stop', icon: Square, title: isEn ? 'Stop ambient sound' : 'Parar som ambiente', keywords: 'som parar stop silence', run: () => store.stopAmbient() },
       ...ambientSounds.map((s) => ({
-        id: `ambient-${s.id}`, icon: Headphones, title: `Tocar ${s.label.toLowerCase()}`, keywords: 'som ambiente música foco',
+        id: `ambient-${s.id}`, icon: Headphones, title: `${isEn ? 'Play' : 'Tocar'} ${s.label.toLowerCase()}`, keywords: 'som ambiente sound audio',
         run: () => { store.playAmbient(s.id); store.setDockPanel('ambient') },
       })),
       {
-        id: 'backup', icon: Database, title: 'Fazer backup agora', keywords: 'exportar salvar dados',
+        id: 'share-theme', icon: Share2, title: t('appearance.shareSetup'), keywords: 'compartilhar link tema share setup',
+        run: async () => {
+          const base = window.location.protocol.startsWith('http')
+            ? `${window.location.origin}${window.location.pathname}`
+            : 'https://orbit-portal.netlify.app/'
+          const shareUrl = `${base}?theme=${encodeURIComponent(store.theme)}&layout=${encodeURIComponent(store.cardLayout)}`
+          toast((await copy(shareUrl)) ? t('appearance.shareCopied') : shareUrl)
+        },
+      },
+      {
+        id: 'backup', icon: Database, title: isEn ? 'Backup now' : 'Fazer backup agora', keywords: 'exportar salvar dados backup',
         run: async () => {
           const result = await backupNow()
           store.markBackup()
-          toast(result === 'file' ? 'Backup salvo no arquivo' : 'Backup baixado')
+          toast(
+            result === 'file'
+              ? isEn ? 'Backup saved to file' : 'Backup salvo no arquivo'
+              : isEn ? 'Backup downloaded' : 'Backup baixado',
+          )
         },
       },
       ...settingsSections.map((s) => ({
-        id: `settings-${s.id}`, icon: Settings, title: `Configurações: ${s.label}`, keywords: 'configurações preferências ajustes',
+        id: `settings-${s.id}`, icon: Settings, title: `${t('settings.title')}: ${s.label}`, keywords: 'configurações settings preferences',
         run: () => store.openSettings(s.id),
       })),
-      ...themeList.map((t) => ({
-        id: `theme-${t.id}`, icon: Palette, title: `Tema: ${t.name}`, keywords: 'tema visual aparência',
-        run: () => { store.setTheme(t.id); toast(`Tema ${t.name}`) },
+      ...themeList.map((tItem) => ({
+        id: `theme-${tItem.id}`, icon: Palette, title: `${isEn ? 'Theme' : 'Tema'}: ${tItem.name}`, keywords: 'tema visual theme appearance',
+        run: () => { store.setTheme(tItem.id); toast(`${isEn ? 'Theme' : 'Tema'}: ${tItem.name}`) },
       })),
       ...(workspaces.length > 1 ? workspaces : []).map((w) => ({
-        id: `ws-${w.id}`, icon: Layers, title: `Espaço: ${w.name}`, keywords: 'espaço workspace trocar',
+        id: `ws-${w.id}`, icon: Layers, title: `${isEn ? 'Workspace' : 'Espaço'}: ${w.name}`, keywords: 'espaço workspace switch',
         run: () => store.setActiveWorkspace(w.id),
       })),
     ].filter(Boolean)
@@ -150,22 +174,47 @@ function PaletteDialog({ onClose }) {
         .slice(0, 4)
       frequent.forEach((site) => items.push(siteItem(site)))
       actions
-        .filter((a) => ['add-site', 'agenda', 'pomodoro', 'summary', 'ambient-stop', 'ambient-rain', 'backup'].includes(a.id))
+        .filter((a) => ['add-site', 'agenda', 'pomodoro', 'summary', 'ambient-stop', 'ambient-rain', 'share-theme', 'backup'].includes(a.id))
         .forEach((a) => items.push(a))
       return items
     }
 
-    // — Comandos reconhecidos pelo formato do texto —
+    // — Bangs (!yt, !gh, !p, !gpt...) —
+    const bang = parseBangQuery(q, customSearchProviders, lang)
+    if (bang && (bang.cleanQuery || bang.provider.type === 'ai')) {
+      items.push({
+        id: 'cmd-bang',
+        icon: Search,
+        title: bang.provider.type === 'ai'
+          ? `${bang.provider.name}: ${bang.cleanQuery || '…'}`
+          : `${bang.provider.name}: “${bang.cleanQuery}”`,
+        hint: bang.bang,
+        run: () => {
+          if (bang.provider.type === 'ai') {
+            if (bang.cleanQuery) store.setInitialChatMessage(bang.cleanQuery)
+            store.openChat()
+            return
+          }
+          const url = buildSearchUrl(bang.provider.url, bang.cleanQuery)
+          if (url) openUrl(url, openInNewTab)
+        },
+      })
+    }
+
     const task = q.match(TASK_PREFIX)
     if (task) {
       const { text, time } = parseAgendaInput(task[1])
       items.push({
-        id: 'cmd-task', icon: ListTodo, title: `Adicionar à agenda: ${text}`,
-        hint: time ? `lembrete ${time}` : 'tarefa',
+        id: 'cmd-task', icon: ListTodo, title: `${isEn ? 'Add to agenda' : 'Adicionar à agenda'}: ${text}`,
+        hint: time ? `${isEn ? 'reminder' : 'lembrete'} ${time}` : isEn ? 'task' : 'tarefa',
         run: () => {
           if (time) requestNotificationPermission()
           store.addAgendaItem(task[1])
-          toast(time ? `Tarefa adicionada · lembrete às ${time}` : 'Tarefa adicionada à agenda')
+          toast(
+            time
+              ? isEn ? `Task added · reminder at ${time}` : `Tarefa adicionada · lembrete às ${time}`
+              : isEn ? 'Task added to agenda' : 'Tarefa adicionada à agenda',
+          )
         },
       })
     }
@@ -173,11 +222,11 @@ function PaletteDialog({ onClose }) {
     const note = q.match(NOTE_PREFIX)
     if (note) {
       items.push({
-        id: 'cmd-note', icon: StickyNote, title: `Adicionar às notas: ${note[1]}`, hint: 'nota',
+        id: 'cmd-note', icon: StickyNote, title: `${isEn ? 'Append to notes' : 'Adicionar às notas'}: ${note[1]}`, hint: isEn ? 'note' : 'nota',
         run: () => {
           const current = useStore.getState().notes.replace(/\s+$/, '')
           store.setNotes(current ? `${current}\n${note[1]}` : note[1])
-          toast('Anotado')
+          toast(isEn ? 'Noted' : 'Anotado')
         },
       })
     }
@@ -186,11 +235,11 @@ function PaletteDialog({ onClose }) {
     if (timer) {
       const name = timer.label ? `${formatDuration(timer.ms)} · ${timer.label}` : formatDuration(timer.ms)
       items.push({
-        id: 'cmd-timer', icon: Hourglass, title: `Iniciar timer de ${name}`, hint: 'timer',
+        id: 'cmd-timer', icon: Hourglass, title: `${isEn ? 'Start timer' : 'Iniciar timer de'} ${name}`, hint: 'timer',
         run: () => {
           requestNotificationPermission()
           store.addTimer(timer.ms, timer.label)
-          toast(`Timer de ${formatDuration(timer.ms)} iniciado`)
+          toast(`${isEn ? 'Timer started' : 'Timer iniciado'}: ${formatDuration(timer.ms)}`)
         },
       })
     }
@@ -199,8 +248,8 @@ function PaletteDialog({ onClose }) {
     if (math !== null) {
       const value = formatNumber(math)
       items.push({
-        id: 'cmd-math', icon: Calculator, title: `= ${value}`, hint: 'Enter copia',
-        run: async () => toast((await copy(String(math))) ? `${value} copiado` : value),
+        id: 'cmd-math', icon: Calculator, title: `= ${value}`, hint: isEn ? 'Enter copies' : 'Enter copia',
+        run: async () => toast((await copy(String(math))) ? `${value} ${isEn ? 'copied' : 'copiado'}` : value),
       })
     }
 
@@ -212,10 +261,10 @@ function PaletteDialog({ onClose }) {
         title: ready
           ? `${formatMoney(currency.amount, currency.from)} = ${converted}`
           : rate.status === 'error' && rate.key === currencyKey
-            ? 'Cotação indisponível agora'
-            : `Buscando cotação ${currency.from} → ${currency.to}…`,
-        hint: ready ? 'Enter copia' : 'câmbio',
-        run: ready ? async () => toast((await copy(converted)) ? `${converted} copiado` : converted) : null,
+            ? isEn ? 'Rate unavailable right now' : 'Cotação indisponível agora'
+            : `${isEn ? 'Fetching rate' : 'Buscando cotação'} ${currency.from} → ${currency.to}…`,
+        hint: ready ? (isEn ? 'Enter copies' : 'Enter copia') : isEn ? 'currency' : 'câmbio',
+        run: ready ? async () => toast((await copy(converted)) ? `${converted} ${isEn ? 'copied' : 'copiado'}` : converted) : null,
       })
     }
 
@@ -239,16 +288,22 @@ function PaletteDialog({ onClose }) {
     actions.filter((a) => matches(`${a.title} ${a.keywords || ''}`, q)).slice(0, 6).forEach((a) => items.push(a))
 
     // — Sempre por último: pesquisar na web / perguntar à IA —
-    const provider = searchProviders[searchProvider]
-    items.push(provider.type === 'ai'
-      ? {
-        id: 'web', icon: Search, title: `Perguntar à IA: ${q}`, hint: 'AI Chat',
-        run: () => { store.setInitialChatMessage(q); store.openChat() },
-      }
-      : {
-        id: 'web', icon: Search, title: `Pesquisar “${q}”`, hint: provider.name,
-        run: () => openUrl(provider.url + encodeURIComponent(q), openInNewTab),
-      })
+    const allProviders = getAllSearchProviders(customSearchProviders)
+    const provider = allProviders[searchProvider] || allProviders[0]
+    items.push(
+      provider.type === 'ai'
+        ? {
+            id: 'web', icon: Search, title: `${isEn ? 'Ask AI' : 'Perguntar à IA'}: ${q}`, hint: 'AI Chat',
+            run: () => { store.setInitialChatMessage(q); store.openChat() },
+          }
+        : {
+            id: 'web', icon: Search, title: `${isEn ? 'Search' : 'Pesquisar'} “${q}”`, hint: provider.name,
+            run: () => {
+              const url = buildSearchUrl(provider.url, q)
+              if (url) openUrl(url, openInNewTab)
+            },
+          },
+    )
 
     return items
 
@@ -256,11 +311,17 @@ function PaletteDialog({ onClose }) {
       const ws = site.workspace !== activeWorkspace ? workspaces.find((w) => w.id === site.workspace)?.name : null
       return {
         id: `site-${site.id}`, site, title: site.name,
-        hint: ws ? `${ws}${site.shortcut ? ` · ${site.shortcut}` : ''}` : site.shortcut ? `tecla ${site.shortcut}` : 'site',
+        hint: ws
+          ? `${ws}${site.shortcut ? ` · ${site.shortcut}` : ''}`
+          : site.shortcut ? `${isEn ? 'key' : 'tecla'} ${site.shortcut}` : 'site',
         run: () => openSite(site, openInNewTab),
       }
     }
-  }, [q, sites, siteStats, workspaces, activeWorkspace, widgets, openInNewTab, searchProvider, ambientPlaying, currency, currencyKey, rate])
+  }, [
+    q, sites, siteStats, workspaces, activeWorkspace, widgets, openInNewTab,
+    searchProvider, customSearchProviders, ambientPlaying, currency, currencyKey, rate,
+    settingsSections, t, isEn, lang,
+  ])
 
   useEffect(() => { setSelected(0) }, [q])
 
@@ -297,17 +358,17 @@ function PaletteDialog({ onClose }) {
         className="w-full max-w-xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden animate-slideIn"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
-        aria-label="Paleta de comandos"
+        aria-label={t('palette.ariaLabel')}
       >
         <div className="flex items-center gap-3 px-4 border-b border-border">
-          <Command size={18} className="text-muted shrink-0" />
+          <Command size={18} className="text-muted shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Busque um site, crie uma tarefa, calcule…"
-            aria-label="Comando"
+            placeholder={t('palette.placeholder')}
+            aria-label={t('palette.ariaLabel')}
             aria-activedescendant={results[selected] ? `cmd-${results[selected].id}` : undefined}
             className="flex-1 min-w-0 py-4 bg-transparent text-text placeholder-muted text-base focus:outline-none"
           />
@@ -341,12 +402,12 @@ function PaletteDialog({ onClose }) {
                       fallbackClassName="w-4 h-4 rounded-sm bg-border text-[9px] text-text"
                     />
                   ) : (
-                    <Icon size={16} className={active ? 'text-accent' : ''} />
+                    <Icon size={16} className={active ? 'text-accent' : ''} aria-hidden="true" />
                   )}
                 </span>
                 <span className="flex-1 min-w-0 truncate text-sm text-text">{item.title}</span>
                 {item.hint && <span className="shrink-0 text-[11px] text-muted">{item.hint}</span>}
-                {active && item.run && <CornerDownLeft size={12} className="shrink-0 text-muted" />}
+                {active && item.run && <CornerDownLeft size={12} className="shrink-0 text-muted" aria-hidden="true" />}
               </li>
             )
           })}
@@ -354,9 +415,10 @@ function PaletteDialog({ onClose }) {
 
         {!q && (
           <div className="px-4 py-3 border-t border-border flex flex-wrap gap-x-4 gap-y-1.5">
-            {EXAMPLES.map(([example, label]) => (
+            {examples.map(([example, label]) => (
               <button
                 key={example}
+                type="button"
                 onClick={() => { setQuery(example); inputRef.current?.focus() }}
                 className="text-[11px] text-muted hover:text-text transition-colors"
               >

@@ -262,6 +262,36 @@ export const themeLayouts = {
   'esmeralda': 'jade',
 }
 
+// Fontes adicionais carregadas sob demanda por tema (apenas Inter vem no boot).
+const THEME_FONT_QUERIES = {
+  cyberpunk: 'family=Rajdhani:wght@400;500;600;700',
+  pilar: 'family=Rajdhani:wght@400;500;600;700',
+  'nous-archive': 'family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500',
+  detroit: 'family=Titillium+Web:wght@300;400;600;700',
+  berserk: 'family=Cormorant+Garamond:wght@400;500;600;700&family=Cinzel:wght@400;600;700',
+  sumie: 'family=Shippori+Mincho:wght@400;600;800&family=Cormorant+Garamond:wght@400;500;600;700',
+  herbario: 'family=Cormorant+Garamond:wght@400;500;600;700&family=Shippori+Mincho:wght@400;600;800&family=Caveat:wght@500;700',
+  horizonte: 'family=Cormorant+Garamond:wght@400;500;600;700',
+  rinascimento: 'family=Cormorant+Garamond:wght@400;500;600;700&family=Cinzel:wght@400;600;700',
+  supernova: 'family=Space+Grotesk:wght@500;700&family=Syne:wght@500;700;800',
+  vortice: 'family=Space+Grotesk:wght@500;700',
+}
+
+const LIGHT_THEMES = new Set(['minimal-light', 'sumie', 'herbario', 'rinascimento'])
+const loadedFontQueries = new Set()
+
+const ensureThemeFont = (themeId) => {
+  const query = THEME_FONT_QUERIES[themeId]
+  if (!query || loadedFontQueries.has(query) || typeof document === 'undefined') return
+  loadedFontQueries.add(query)
+
+  const link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.href = `https://fonts.googleapis.com/css2?${query}&display=swap`
+  link.dataset.orbitFont = themeId
+  document.head.appendChild(link)
+}
+
 export function resolveTheme(themeName) {
   return themes[themeName] ? themeName : DEFAULT_THEME
 }
@@ -278,6 +308,8 @@ export const applyTheme = (themeName) => {
   })
 
   root.setAttribute('data-theme', resolved)
+  root.style.colorScheme = LIGHT_THEMES.has(resolved) ? 'light' : 'dark'
+  ensureThemeFont(resolved)
 }
 
 export const themeList = Object.keys(themes).map(key => ({

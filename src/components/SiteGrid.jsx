@@ -16,6 +16,7 @@ import { Plus, RotateCcw } from 'lucide-react'
 import useStore from '../store/useStore'
 import SiteCard from './SiteCard'
 import { FREQUENT_CATEGORY, FREQUENT_LIMIT, rankByUsage } from '../utils/frequent'
+import { useT } from '../hooks/useT'
 
 // Grade de cada layout de card. Strings completas (não montadas) para o
 // Tailwind conseguir enxergar as classes.
@@ -62,6 +63,7 @@ const KBD_CLASSES = {
 const NO_SENSORS = []
 
 export default function SiteGrid() {
+  const { t } = useT()
   const sites = useStore((state) => state.sites)
   const activeCategory = useStore((state) => state.activeCategory)
   const activeSubcategory = useStore((state) => state.activeSubcategory)
@@ -162,52 +164,56 @@ export default function SiteGrid() {
       {filteredSites.length === 0 && (
         <div className="text-center py-12 px-6 bg-card/60 border border-border rounded-2xl text-muted max-w-xl mx-auto">
           <p className="text-base text-text font-medium mb-2">
-            {isFrequentView && !searchQuery.trim() ? 'Ainda sem histórico de uso' : 'Nenhum site encontrado'}
+            {isFrequentView && !searchQuery.trim() ? t('grid.emptyFrequentTitle') : t('grid.emptyTitle')}
           </p>
           <p className="text-sm mb-5">
             {searchQuery.trim()
-              ? 'Tente limpar o filtro atual ou adicione um novo atalho para essa busca.'
+              ? t('grid.emptySearchDesc')
               : isFrequentView
-                ? 'Assim que você abrir alguns sites daqui, os mais usados aparecem nesta aba automaticamente.'
-                : 'Essa categoria ainda não tem sites. Você pode adicionar um agora.'}
+                ? t('grid.emptyFrequentDesc')
+                : t('grid.emptyCategoryDesc')}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             {searchQuery.trim() && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-bg border border-border rounded-lg text-text hover:border-accent transition-colors"
               >
-                <RotateCcw size={16} />
-                Limpar filtro
+                <RotateCcw size={16} aria-hidden="true" />
+                {t('grid.clearFilter')}
               </button>
             )}
 
             {activeSubcategory && (
               <button
+                type="button"
                 onClick={() => setActiveSubcategory(null)}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-bg border border-border rounded-lg text-text hover:border-accent transition-colors"
               >
-                <RotateCcw size={16} />
-                Ver tudo da categoria
+                <RotateCcw size={16} aria-hidden="true" />
+                {t('grid.viewCategoryAll')}
               </button>
             )}
 
             {activeCategory !== 'all' && (
               <button
+                type="button"
                 onClick={() => setActiveCategory('all')}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-bg border border-border rounded-lg text-text hover:border-accent transition-colors"
               >
-                <RotateCcw size={16} />
-                Ver todas as categorias
+                <RotateCcw size={16} aria-hidden="true" />
+                {t('grid.viewAllCategories')}
               </button>
             )}
 
             <button
+              type="button"
               onClick={openAddSite}
               className="inline-flex items-center gap-2 px-4 py-2 bg-accent rounded-lg text-bg font-medium hover:opacity-90 transition-opacity"
             >
-              <Plus size={16} />
-              Adicionar site
+              <Plus size={16} aria-hidden="true" />
+              {t('category.addSite')}
             </button>
           </div>
         </div>

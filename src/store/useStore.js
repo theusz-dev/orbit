@@ -16,6 +16,13 @@ import { applyMotion } from "../utils/motion";
 import { loadAgenda, rolloverAgenda, parseAgendaInput, minutesNow, timeToMinutes } from "../utils/agenda";
 import { loadActivity, bumpToday, weekKey } from "../utils/activity";
 import * as ambientEngine from "../utils/ambient";
+import { applyLanguage } from "../utils/i18n";
+import { BUILTIN_SEARCH_PROVIDERS, getAllSearchProviders, normalizeBang } from "../utils/search";
+import { DEFAULT_AI_CONFIG } from "../utils/ai";
+import { DEFAULT_REDDIT_SUBREDDIT, DEFAULT_RSS_URL, sanitizeSubreddit } from "../utils/news";
+import { DEFAULT_CUSTOM_WALLPAPER } from "../utils/customWallpaper";
+import { getOnboardingProfile } from "../utils/presets";
+import { isSafeHttpUrl, normalizeHttpUrl } from "../utils/url";
 
 const loadTimers = () => {
   const saved = storage.get("timers");
@@ -51,37 +58,34 @@ const loadCategoryState = (workspaces, sites) => {
   return { categories, subcategories };
 };
 
-const searchProviders = [
-  {
-    name: "Google",
-    url: "https://google.com/search?q=",
-    color: "#4285F4",
-    icon: "G",
-    type: "search",
-  },
-  {
-    name: "DuckDuckGo",
-    url: "https://duckduckgo.com/?q=",
-    color: "#DE5833",
-    icon: "D",
-    type: "search",
-  },
-  {
-    name: "YouTube",
-    url: "https://youtube.com/results?search_query=",
-    color: "#FF0000",
-    icon: "Y",
-    type: "search",
-  },
-  {
-    name: "Ecosia",
-    url: "https://ecosia.org/search?q=",
-    color: "#4A9C5D",
-    icon: "E",
-    type: "search",
-  },
-  { name: "AI Chat", url: "", color: "#00D4AA", icon: "AI", type: "ai" },
-].filter(Boolean);
+const searchProviders = BUILTIN_SEARCH_PROVIDERS;
+
+const VALID_NEWS_PROVIDERS = new Set(["all", "tabnews", "hackernews", "reddit", "rss"]);
+
+const loadNewsProvider = () => {
+  const saved = storage.get("news_provider");
+  if (saved && VALID_NEWS_PROVIDERS.has(saved)) return saved;
+  if (saved) storage.set("news_provider", "tabnews");
+  return "tabnews";
+};
+
+const loadCustomSearchProviders = () => {
+  const saved = storage.get("custom_search_providers");
+  return Array.isArray(saved) ? saved.filter((p) => p && p.name && isSafeHttpUrl(p.url)) : [];
+};
+
+const loadAiConfig = () => ({
+  ...DEFAULT_AI_CONFIG,
+  ...(storage.get("ai_config") || {}),
+});
+
+const loadAiApiKey = () =>
+  storage.get("ai_apikey") || storage.get("deepseek_apikey") || "";
+
+const loadCustomWallpaper = () => ({
+  ...DEFAULT_CUSTOM_WALLPAPER,
+  ...(storage.get("custom_wallpaper") || {}),
+});
 
 const useStore = create((set, get) => ({
   // Sites
@@ -170,29 +174,45 @@ const useStore = create((set, get) => ({
   // Motion / desempenho — 'auto' | 'full' | 'reduced'
   motionMode: storage.get("motion_mode") || "auto",
 
+  // Idioma — 'auto' | 'pt-BR' | 'en'
+  language: storage.get("language") || "auto",
+
+  // Relógio e saudação
+  clockShowSeconds: storage.get("clock_show_seconds") !== false,
+  clockFormat: storage.get("clock_format") === "12h" ? "12h" : "24h",
+  greetingName: storage.get("greeting_name") || "",
+
+  // Papel de parede personalizado
+  customWallpaper: loadCustomWallpaper(),
+  customWallpaperTick: 0,
+
+  // Prévia efêmera de visual compartilhado por URL (?theme=...&layout=...)
+  sharedPreview: null,
+
+  // Privacidade / analytics
+  analyticsEnabled: storage.get("analytics_enabled") !== false,
+
   // Search
+  customSearchProviders: loadCustomSearchProviders(),
   searchProvider: Math.min(
     storage.get("search_provider") || 0,
-    searchProviders.length - 1,
+    getAllSearchProviders(loadCustomSearchProviders()).length - 1,
   ),
   searchQuery: "",
 
-  // News (fallback: provedores legados rss/gnews são resetados para tabnews)
-  newsProvider: (() => {
-    const saved = storage.get("news_provider")
-    if (saved === "rss" || saved === "gnews") {
-      storage.set("news_provider", "tabnews")
-      return "tabnews"
-    }
-    return saved || "tabnews"
-  })(),
+  // News — suporta TabNews, Hacker News, Reddit e RSS/Atom
+  newsProvider: loadNewsProvider(),
+  newsRedditSub: storage.get("news_reddit_sub") || DEFAULT_REDDIT_SUBREDDIT,
+  newsRssUrl: storage.get("news_rss_url") || DEFAULT_RSS_URL,
   newsApiKey: storage.get("news_apikey") || "",
   newsTopics: storage.get("news_topics") || defaultNewsTopics,
   newsItems: [],
   newsLoading: false,
 
-  // AI Chat
-  deepseekApiKey: storage.get("deepseek_apikey") || "",
+  // AI Chat (OpenAI-compatible — migra sp_deepseek_apikey automaticamente)
+  aiConfig: loadAiConfig(),
+  aiApiKey: loadAiApiKey(),
+  deepseekApiKey: loadAiApiKey(),
   chatOpen: false,
   chatMessages: [],
   chatLoading: false,
@@ -244,6 +264,87 @@ const useStore = create((set, get) => ({
     const updatedSites = [...sites, ...sitesToAdd];
     storage.set("sites", updatedSites);
     set({ sites: updatedSites });
+  },
+
+  // Importa lote estruturado de favoritos (com categorias e subcategorias).
+  importBookmarksBatch: ({ sites: incomingSites, categories: incomingCats, subcategories: incomingSubs }, workspace = get().activeWorkspace) => {
+    if (!Array.isArray(incomingSites) || incomingSites.length === 0) return 0;
+
+    const currentCats = get().categories[workspace] || [];
+    const mergedCats = [...currentCats];
+    for (const cat of incomingCats || []) {
+      if (cat && !mergedCats.includes(cat)) mergedCats.push(cat);
+    }
+
+    const currentSubs = { ...(get().subcategories[workspace] || {}) };
+    for (const [cat, subs] of Object.entries(incomingSubs || {})) {
+      const existing = currentSubs[cat] || [];
+      const next = [...existing];
+      for (const sub of subs) {
+        if (sub && !next.some((s) => s.toLowerCase() === sub.toLowerCase())) next.push(sub);
+      }
+      currentSubs[cat] = next;
+    }
+
+    const categories = { ...get().categories, [workspace]: mergedCats };
+    const subcategories = { ...get().subcategories, [workspace]: currentSubs };
+
+    const sites = get().sites;
+    const timestamp = Date.now();
+    const appended = incomingSites.map((site, index) => ({
+      ...site,
+      workspace,
+      id: `bm-${timestamp}-${index}`,
+      order: sites.length + index,
+    }));
+    const updatedSites = [...sites, ...appended];
+
+    storage.set("categories", categories);
+    storage.set("subcategories", subcategories);
+    storage.set("sites", updatedSites);
+    set({ categories, subcategories, sites: updatedSites });
+    return appended.length;
+  },
+
+  // Aplica um pacote inicial de sites/categorias no onboarding.
+  applyStarterProfile: (profileId) => {
+    const ws = get().activeWorkspace;
+    const profile = getOnboardingProfile(profileId, get().language);
+    const otherSites = get().sites.filter((s) => s.workspace !== ws);
+    const timestamp = Date.now();
+    const newSites = profile.sites.map((site, index) => ({
+      ...site,
+      workspace: ws,
+      id: `starter-${timestamp}-${index}`,
+      order: otherSites.length + index,
+    }));
+
+    const sites = [...otherSites, ...newSites];
+    const categories = { ...get().categories, [ws]: profile.categories };
+    const subcategories = { ...get().subcategories, [ws]: {} };
+
+    storage.set("sites", sites);
+    storage.set("categories", categories);
+    storage.set("subcategories", subcategories);
+
+    const extra = {};
+    if (profile.newsProvider) {
+      storage.set("news_provider", profile.newsProvider);
+      extra.newsProvider = profile.newsProvider;
+    }
+    if (profile.redditSubreddit) {
+      storage.set("news_reddit_sub", profile.redditSubreddit);
+      extra.newsRedditSub = profile.redditSubreddit;
+    }
+
+    set({
+      sites,
+      categories,
+      subcategories,
+      activeCategory: "all",
+      activeSubcategory: null,
+      ...extra,
+    });
   },
 
   updateSite: (id, updates) => {
@@ -813,10 +914,90 @@ const useStore = create((set, get) => ({
     set({ motionMode: mode });
   },
 
+  // Actions — Language, Clock & Custom Wallpaper
+  setLanguage: (language) => {
+    storage.set("language", language);
+    applyLanguage(language);
+    set({ language });
+  },
+
+  setClockShowSeconds: (value) => {
+    const next = Boolean(value);
+    storage.set("clock_show_seconds", next);
+    set({ clockShowSeconds: next });
+  },
+
+  setClockFormat: (format) => {
+    const next = format === "12h" ? "12h" : "24h";
+    storage.set("clock_format", next);
+    set({ clockFormat: next });
+  },
+
+  setGreetingName: (name) => {
+    const next = (name || "").slice(0, 40);
+    storage.set("greeting_name", next);
+    set({ greetingName: next });
+  },
+
+  setCustomWallpaper: (partial) => {
+    const customWallpaper = { ...get().customWallpaper, ...partial };
+    storage.set("custom_wallpaper", customWallpaper);
+    set({ customWallpaper });
+  },
+
+  bumpCustomWallpaperTick: () =>
+    set((state) => ({ customWallpaperTick: state.customWallpaperTick + 1 })),
+
+  startSharedPreview: (themeId, layoutId) => {
+    const resolvedTheme = resolveTheme(themeId);
+    const resolvedLayout = layoutId
+      ? resolveCardLayout(layoutId)
+      : resolveCardLayout(themeLayouts[resolvedTheme] || get().cardLayout);
+
+    set({
+      sharedPreview: {
+        prevTheme: get().theme,
+        prevLayout: get().cardLayout,
+        theme: resolvedTheme,
+        layout: resolvedLayout,
+      },
+      theme: resolvedTheme,
+      cardLayout: resolvedLayout,
+    });
+    applyTheme(resolvedTheme);
+  },
+
+  applySharedPreview: () => {
+    const preview = get().sharedPreview;
+    if (!preview) return;
+    storage.set("theme", preview.theme);
+    storage.set("card_layout", preview.layout);
+    set({ sharedPreview: null });
+  },
+
+  revertSharedPreview: () => {
+    const preview = get().sharedPreview;
+    if (!preview) return;
+    applyTheme(preview.prevTheme);
+    set({
+      theme: preview.prevTheme,
+      cardLayout: preview.prevLayout,
+      sharedPreview: null,
+    });
+  },
+
+  setAnalyticsEnabled: (value) => {
+    const next = Boolean(value);
+    storage.set("analytics_enabled", next);
+    set({ analyticsEnabled: next });
+  },
+
   // Actions — Search
   setSearchProvider: (provider) => {
-    storage.set("search_provider", provider);
-    set({ searchProvider: provider });
+    const max = getAllSearchProviders(get().customSearchProviders).length - 1;
+    const clamped = Math.max(0, Math.min(provider, max));
+    storage.set("search_provider", clamped);
+    set({ searchProvider: clamped });
   },
 
   setSearchQuery: (query) => {
@@ -824,17 +1005,65 @@ const useStore = create((set, get) => ({
   },
 
   cycleSearchProvider: () => {
+    const list = getAllSearchProviders(get().customSearchProviders);
     const current = get().searchProvider;
-    const next = (current + 1) % searchProviders.length;
+    const next = (current + 1) % list.length;
     storage.set("search_provider", next);
     set({ searchProvider: next });
     return next;
   },
 
+  addCustomSearchProvider: ({ name, url, bang, color }) => {
+    const trimmedName = (name || "").trim();
+    const safeUrl = normalizeHttpUrl(url);
+    if (!trimmedName || !safeUrl) return false;
+
+    const provider = {
+      id: `custom-${Date.now()}`,
+      name: trimmedName.slice(0, 24),
+      url: url.trim().startsWith("http") ? url.trim() : safeUrl,
+      bang: normalizeBang(bang),
+      color: /^#[0-9a-fA-F]{6}$/.test(color || "") ? color : "#6366f1",
+      icon: trimmedName.slice(0, 2).toUpperCase(),
+      type: "search",
+      custom: true,
+    };
+
+    const customSearchProviders = [...get().customSearchProviders, provider];
+    storage.set("custom_search_providers", customSearchProviders);
+    set({ customSearchProviders });
+    return true;
+  },
+
+  removeCustomSearchProvider: (id) => {
+    const customSearchProviders = get().customSearchProviders.filter((p) => p.id !== id);
+    const max = getAllSearchProviders(customSearchProviders).length - 1;
+    const searchProvider = Math.min(get().searchProvider, max);
+    storage.set("custom_search_providers", customSearchProviders);
+    storage.set("search_provider", searchProvider);
+    set({ customSearchProviders, searchProvider });
+  },
+
   // Actions — News
   setNewsProvider: (provider) => {
-    storage.set("news_provider", provider);
-    set({ newsProvider: provider });
+    const next = VALID_NEWS_PROVIDERS.has(provider) ? provider : "tabnews";
+    storage.set("news_provider", next);
+    set({ newsProvider: next });
+  },
+
+  setNewsRedditSub: (sub) => {
+    const next = sanitizeSubreddit(sub);
+    storage.set("news_reddit_sub", next);
+    set({ newsRedditSub: next });
+  },
+
+  setNewsRssUrl: (url) => {
+    const trimmed = (url || "").trim();
+    const safe = trimmed ? normalizeHttpUrl(trimmed) : "";
+    if (trimmed && !safe) return false;
+    storage.set("news_rss_url", safe);
+    set({ newsRssUrl: safe });
+    return true;
   },
 
   setNewsApiKey: (key) => {
@@ -856,9 +1085,21 @@ const useStore = create((set, get) => ({
   },
 
   // Actions — AI Chat
+  setAiConfig: (partial) => {
+    const aiConfig = { ...get().aiConfig, ...partial };
+    storage.set("ai_config", aiConfig);
+    set({ aiConfig });
+  },
+
+  setAiApiKey: (key) => {
+    storage.set("ai_apikey", key);
+    set({ aiApiKey: key, deepseekApiKey: key });
+  },
+
   setDeepseekApiKey: (key) => {
+    storage.set("ai_apikey", key);
     storage.set("deepseek_apikey", key);
-    set({ deepseekApiKey: key });
+    set({ aiApiKey: key, deepseekApiKey: key });
   },
 
   openChat: () => set({ chatOpen: true }),
@@ -968,20 +1209,27 @@ const useStore = create((set, get) => ({
         })(),
         syncThemeLayout: storage.get("sync_theme_layout") !== false,
         motionMode: storage.get("motion_mode") || "auto",
-        searchProvider: storage.get("search_provider") || 0,
-        newsProvider: (() => {
-          const saved = storage.get("news_provider")
-          if (saved === "rss" || saved === "gnews") {
-            storage.set("news_provider", "tabnews")
-            return "tabnews"
-          }
-          return saved || "tabnews"
-        })(),
+        language: storage.get("language") || "auto",
+        clockShowSeconds: storage.get("clock_show_seconds") !== false,
+        clockFormat: storage.get("clock_format") === "12h" ? "12h" : "24h",
+        greetingName: storage.get("greeting_name") || "",
+        customWallpaper: loadCustomWallpaper(),
+        analyticsEnabled: storage.get("analytics_enabled") !== false,
+        customSearchProviders: loadCustomSearchProviders(),
+        searchProvider: Math.min(
+          storage.get("search_provider") || 0,
+          getAllSearchProviders(loadCustomSearchProviders()).length - 1,
+        ),
+        newsProvider: loadNewsProvider(),
+        newsRedditSub: storage.get("news_reddit_sub") || DEFAULT_REDDIT_SUBREDDIT,
+        newsRssUrl: storage.get("news_rss_url") || DEFAULT_RSS_URL,
         newsApiKey: storage.get("news_apikey") || "",
         newsTopics: storage.get("news_topics") || defaultNewsTopics,
         activeCategory: "all",
         activeSubcategory: null,
-        deepseekApiKey: storage.get("deepseek_apikey") || "",
+        aiConfig: loadAiConfig(),
+        aiApiKey: loadAiApiKey(),
+        deepseekApiKey: loadAiApiKey(),
         openInNewTab: storage.get("open_in_new_tab") !== false,
         welcomeSeen: storage.get("welcome_seen") || false,
         settingsSeen: storage.get("settings_seen") || false,
@@ -989,6 +1237,7 @@ const useStore = create((set, get) => ({
       });
       applyTheme(get().theme);
       applyMotion(get().motionMode);
+      applyLanguage(get().language);
     }
     return success;
   },

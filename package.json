@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:extension": "vite build --mode extension",
+    "build:firefox": "vite build --mode firefox",
     "preview": "vite preview"
   },
   "dependencies": {

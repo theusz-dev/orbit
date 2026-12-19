@@ -8,6 +8,7 @@ import { storage } from '../utils/storage'
 import {
   fetchWeather, describeWeather, readWeatherCache, writeWeatherCache, CACHE_TTL_MS,
 } from '../utils/weather'
+import { useT } from '../hooks/useT'
 
 const icons = {
   'sun': Sun,
@@ -24,6 +25,7 @@ const locationKey = (location) =>
   location ? `${location.lat},${location.lon}` : null
 
 export default function WeatherWidget() {
+  const { t } = useT()
   const widgets = useStore((state) => state.widgets)
   const location = useStore((state) => state.weatherLocation)
   const openSettings = useStore((state) => state.openSettings)
@@ -100,11 +102,12 @@ export default function WeatherWidget() {
   if (!location) {
     return (
       <button
+        type="button"
         onClick={() => openSettings('widgets')}
         className="mx-auto mb-6 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs text-muted border border-dashed border-border opacity-80 hover:opacity-100 hover:border-accent hover:text-text transition-[color,border-color,opacity]"
       >
-        <MapPin size={13} className="text-accent" />
-        Definir cidade para ver o clima
+        <MapPin size={13} className="text-accent" aria-hidden="true" />
+        {t('weather.setCity')}
       </button>
     )
   }
@@ -112,7 +115,7 @@ export default function WeatherWidget() {
   if (!weather) {
     return (
       <div className="h-8 mb-6 flex items-center justify-center text-xs text-muted">
-        {failed ? 'Clima indisponível' : 'Carregando clima…'}
+        {failed ? t('weather.unavailable') : t('weather.loading')}
       </div>
     )
   }
@@ -123,7 +126,7 @@ export default function WeatherWidget() {
   return (
     <div
       className="flex items-center justify-center gap-2 text-sm text-muted animate-fadeIn mb-6"
-      title={`${weather.max}° / ${weather.min}° · sensação ${weather.feelsLike}°`}
+      title={`${weather.max}° / ${weather.min}° · ${t('weather.feelsLike', { temp: weather.feelsLike })}`}
     >
       <Icon size={18} className="text-accent shrink-0" />
       <span className="text-text tabular-nums">{weather.temperature}°</span>

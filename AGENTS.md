@@ -41,11 +41,14 @@ src/
 ### Estado (Zustand)
 - Store único e plano em `src/store/useStore.js`.
 - Toda mutação que precisa persistir chama `storage.set()` **sincronamente** dentro da ação.
-- Estado principal: `sites`, `categories`, `activeCategory`, `subcategories`, `activeSubcategory`, `workspaces`, `activeWorkspace`, `siteStats`, `activity`, `timers`, `ambient`, `widgets`, `weatherLocation`, `notes`, `agenda`, `theme`, `cardLayout`, `motionMode`, `searchProvider`, `searchQuery`, `newsProvider`, `newsTopics`, `newsItems`, `newsLoading`, `deepseekApiKey`, `chat*`, `openInNewTab`, `settingsOpen`, `addSiteOpen`, `editingSite`, `welcomeSeen`, `lastBackupAt`, `dockPanel` / `paletteOpen` / `ambientPlaying` (efêmeros).
-- Exporta também o array `searchProviders` (Google, DuckDuckGo, YouTube, Ecosia, AI Chat).
+- Estado principal: `sites`, `categories`, `activeCategory`, `subcategories`, `activeSubcategory`, `workspaces`, `activeWorkspace`, `siteStats`, `activity`, `timers`, `ambient`, `widgets` (inclui `news`), `weatherLocation`, `notes`, `agenda`, `theme`, `cardLayout`, `syncThemeLayout`, `customWallpaper`, `motionMode`, `language`, `clockShowSeconds`, `clockFormat`, `greetingName`, `searchProvider`, `customSearchProviders`, `searchQuery`, `newsProvider` (`tabnews | hackernews | reddit | rss`), `newsRedditSub`, `newsRssUrl`, `newsTopics`, `newsItems`, `newsLoading`, `aiConfig`, `aiApiKey`, `deepseekApiKey`, `chat*`, `openInNewTab`, `analyticsEnabled`, `settingsOpen`, `addSiteOpen`, `editingSite`, `welcomeSeen`, `lastBackupAt`, `sharedPreview` / `dockPanel` / `paletteOpen` / `ambientPlaying` (efêmeros).
+- Exporta também o array `searchProviders` (`BUILTIN_SEARCH_PROVIDERS` em `utils/search.js`: Google, DuckDuckGo, YouTube, Ecosia, Perplexity, ChatGPT, Claude, AI Chat) + bangs (`!g`, `!yt`, `!gh`, `!p`, `!gpt`, `!cl`, `!w`, etc.) e provedores customizados.
 
 ### Temas
-- 10 temas: `minimal-light`, `premium-dark`, `space`, `cyberpunk`, `nous-archive`, `detroit`, `berserk` ("Berserk · Eclipse"), `sumie`, `herbario`, `horizonte` (ver "Temas com layout próprio").
+- 17 temas (`minimal-light`, `premium-dark`, `space`, `cyberpunk`, `nous-archive`, `detroit`, `berserk`, `sumie`, `herbario`, `horizonte`, `supernova`, `vortice`, `monolito`, `rinascimento`, `abismo`, `pilar`, `esmeralda`) e 17 layouts de card carregados via `React.lazy()` em `SiteCard.jsx` (com `SiteCardClassic` no bundle principal).
+- **Fontes sob demanda**: `index.html` carrega apenas `Inter`; `applyTheme()` injeta dinamicamente o `<link>` do Google Fonts do tema ativo e ajusta `color-scheme` (`light`/`dark`).
+- **Wallpaper personalizado**: `CustomWallpaperBackdrop` + `utils/customWallpaper.js` (uploads salvos em IndexedDB `orbit-media/wallpapers`, metadados em `sp_custom_wallpaper`).
+- **Compartilhar setup**: query `?theme=<id>&layout=<id>` abre `SharedPreviewBanner` para prévia efêmera antes de salvar.
 - Temas com variáveis próprias (`--archive-*`, `--dbh-*`, `--berserk-*`) só as definem no próprio tema — o CSS que as usa sempre tem fallback.
 - `resolveTheme()` em `themes.js` corrige id órfão no boot e no import (cai para `premium-dark`).
 - Temas são **CSS custom properties** aplicadas via `document.documentElement.style.setProperty()` (não classes).
@@ -148,7 +151,16 @@ Cada um destes temas nasceu com um layout de card. Tema e layout continuam **ind
 - Validação central em `utils/url.js` (`isSafeHttpUrl` / `normalizeHttpUrl`) — **apenas `http:` e `https:`**.
 - `openUrl` / `openSite` recusam schemes perigosos (`javascript:`, `data:`, etc.).
 - `storage.importAll` aceita **somente** chaves com prefixo `sp_` e objeto plano.
-- `storage.exportAll({ includeSecrets })` omite API keys por padrão (`sp_deepseek_apikey`, `sp_news_apikey`).
+- `storage.exportAll({ includeSecrets })` omite API keys por padrão (`sp_deepseek_apikey`, `sp_ai_apikey`, `sp_news_apikey`).
+- **Importação de favoritos**: `utils/bookmarks.js` faz parse seguro (via `DOMParser`) de arquivos `bookmarks.html` (Netscape) e árvores do `chrome.bookmarks`, criando categorias/subcategorias e ignorando duplicados.
+- **Sync bidirecional por arquivo**: `utils/backup.js` grava `_meta.exportedAt` e `syncBackupFile()` puxa atualizações se o arquivo numa pasta sincronizada for mais novo que `sp_last_modified`.
+- **Internacionalização**: `utils/i18n.js` + `hooks/useT.js` (`pt-BR` e `en`, com `'auto'` seguindo `navigator.language`).
+
+### Extensão Oficial (Manifest V3)
+- Manifestos em `extension/manifest.json` (Chrome/Edge) e `extension/manifest.firefox.json` (Firefox) com ícones em `extension/icons/` (`16`, `48`, `128`).
+- `vite.config.js` suporta `--mode extension` (`dist-extension/`) e `--mode firefox` (`dist-firefox/`), removendo o script do Umami e `manifest.webmanifest` para conformidade total com a CSP MV3.
+- `utils/extension.js` isola o acesso a `chrome.bookmarks` (permissão opcional sob demanda) e `chrome.storage.sync`.
+- Documentação de loja e justificativas em `CHROMEWEBSTORE.md` e `extension/README.md`.
 
 ### PWA / Offline
 
@@ -216,9 +228,11 @@ A página tem muitas animações decorativas infinitas. Regras para não regredi
 ## Comandos
 
 ```bash
-npm run dev      # Dev server (Vite)
-npm run build    # Build de produção
-npm run preview  # Preview do build
+npm run dev              # Dev server (Vite)
+npm run build            # Build web / PWA de produção (dist/)
+npm run build:extension  # Build da extensão Chrome/Edge MV3 (dist-extension/)
+npm run build:firefox    # Build da extensão Firefox MV3 (dist-firefox/)
+npm run preview          # Preview do build web
 ```
 
 ## Checklist ao Alterar Código

@@ -1,7 +1,9 @@
-// O service worker só é registrado no build de produção: em dev ele serviria
-// assets em cache por cima do HMR do Vite, o que confunde mais do que ajuda.
+import { isExtension } from './extension'
+
+// O service worker só é registrado no build web de produção: em dev ele serviria
+// assets em cache por cima do HMR do Vite, e na extensão os arquivos já são locais.
 export const registerServiceWorker = () => {
-  if (!import.meta.env.PROD) return
+  if (!import.meta.env.PROD || isExtension()) return
   if (!('serviceWorker' in navigator)) return
 
   window.addEventListener('load', () => {

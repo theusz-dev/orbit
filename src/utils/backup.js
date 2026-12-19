@@ -57,12 +57,57 @@ export const backupPermission = async (handle, { request = false } = {}) => {
 // API keys nunca vão para o arquivo automático — ele pode acabar numa pasta
 // sincronizada (Drive, Dropbox) sem o usuário lembrar disso.
 export const backupPayload = () =>
-  JSON.stringify(storage.exportAll({ includeSecrets: false }), null, 2)
+  JSON.stringify(
+    {
+      _meta: { exportedAt: Date.now(), version: 2 },
+      ...storage.exportAll({ includeSecrets: false }),
+    },
+    null,
+    2,
+  )
 
 export const writeBackup = async (handle) => {
   const writable = await handle.createWritable()
   await writable.write(backupPayload())
   await writable.close()
+}
+
+/**
+ * Lê o arquivo de backup sincronizado e retorna os dados + timestamp real de modificação.
+ */
+export const readBackupFile = async (handle) => {
+  const file = await handle.getFile()
+  const text = await file.text()
+  if (!text.trim()) return null
+  const data = JSON.parse(text)
+  const metaTs = Number(data?._meta?.exportedAt)
+  const modifiedAt = Number.isFinite(metaTs) && metaTs > 0 ? metaTs : file.lastModified
+  return { data, modifiedAt }
+}
+
+/**
+ * Sincronização bidirecional simples usando um arquivo numa pasta sincronizada
+ * (Drive/Dropbox/iCloud): se o arquivo no disco for mais novo do que a última
+ * edição local, traz as mudanças ('pulled'); caso contrário grava ('pushed').
+ */
+export const syncBackupFile = async (handle, importFn) => {
+  const localModified = Number(storage.get('last_modified')) || 0
+  const lastBackup = Number(storage.get('last_backup')) || 0
+  const localWatermark = Math.max(localModified, lastBackup)
+
+  try {
+    const remote = await readBackupFile(handle)
+    // Margem de 2s para tolerar diferença de relógio de arquivos na nuvem.
+    if (remote && remote.data && remote.modifiedAt > localWatermark + 2000) {
+      const imported = importFn?.(remote.data)
+      if (imported) return 'pulled'
+    }
+  } catch {
+    // Arquivo ainda vazio/novo ou inválido — segue para gravação.
+  }
+
+  await writeBackup(handle)
+  return 'pushed'
 }
 
 /** Abre o seletor de arquivo (precisa de gesto do usuário) e já grava o primeiro backup. */

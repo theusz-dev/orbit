@@ -3,7 +3,22 @@ const PREFIX = 'sp_'
 // Chaves sensíveis — omitidas do export por padrão.
 const SECRET_KEYS = new Set([
   'sp_deepseek_apikey',
+  'sp_ai_apikey',
   'sp_news_apikey',
+])
+
+// Chaves de metadados locais que não devem atualizar o relógio de sincronização.
+const NON_SYNC_KEYS = new Set([
+  'last_modified',
+  'last_backup',
+  'first_seen',
+  'backup_snooze',
+  'weather_cache',
+  'analytics_id',
+  'analytics_open_count',
+  'analytics_active_days_count',
+  'analytics_last_active_date',
+  'analytics_last_entry_at',
 ])
 
 const isPlainObject = (value) =>
@@ -22,6 +37,9 @@ export const storage = {
   set: (key, value) => {
     try {
       localStorage.setItem(PREFIX + key, JSON.stringify(value))
+      if (!NON_SYNC_KEYS.has(key)) {
+        localStorage.setItem(PREFIX + 'last_modified', JSON.stringify(Date.now()))
+      }
     } catch (e) {
       console.error('localStorage error:', e)
     }
@@ -84,9 +102,9 @@ export const storage = {
 
 export const defaultSites = [
   { id: '1', name: 'GitHub', url: 'https://github.com', category: 'dev', order: 0, workspace: 'default' },
-  { id: '2', name: 'Stack Overflow', url: 'https://stackoverflow.com', category: 'dev', order: 1, workspace: 'default' },
+  { id: '2', name: 'MDN Docs', url: 'https://developer.mozilla.org', category: 'dev', order: 1, workspace: 'default' },
   { id: '3', name: 'YouTube', url: 'https://youtube.com', category: 'entretenimento', order: 2, workspace: 'default' },
-  { id: '4', name: 'Twitter', url: 'https://twitter.com', category: 'social', order: 3, workspace: 'default' },
+  { id: '4', name: 'X', url: 'https://x.com', category: 'social', order: 3, workspace: 'default' },
   { id: '5', name: 'Reddit', url: 'https://reddit.com', category: 'social', order: 4, workspace: 'default' },
   { id: '6', name: 'LinkedIn', url: 'https://linkedin.com', category: 'trabalho', order: 5, workspace: 'default' },
   { id: '7', name: 'Gmail', url: 'https://mail.google.com', category: 'trabalho', order: 6, workspace: 'default' },
@@ -105,6 +123,7 @@ export const defaultWorkspaces = [
 
 export const defaultWidgets = {
   weather: true,
+  news: true,
   notes: true,
   pomodoro: true,
   agenda: true,

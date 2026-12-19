@@ -14,6 +14,8 @@ node_modules
 
 # Build
 dist
+dist-extension
+dist-firefox
 dist-ssr
 *.local
 

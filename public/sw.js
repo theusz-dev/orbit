@@ -1,6 +1,6 @@
 // Service worker do Orbit — escrito à mão para não trazer uma dependência de
 // build só por causa disso. Bump em VERSION invalida todos os caches.
-const VERSION = 'v3'
+const VERSION = 'v4'
 const SHELL_CACHE = `orbit-shell-${VERSION}`
 const ASSET_CACHE = `orbit-assets-${VERSION}`
 const FAVICON_CACHE = `orbit-favicons-${VERSION}`
